@@ -73,6 +73,16 @@ export async function deleteAccount(user: User): Promise<void> {
   await deleteUser(user);
 }
 
+/**
+ * True inside the installed Android app (Capacitor) or Windows app (Tauri).
+ * Google's sign-in window cannot report back there, so only email sign-in is offered.
+ */
+export function inNativeShell(): boolean {
+  if (typeof window === 'undefined') return false;
+  const w = window as unknown as { Capacitor?: { isNativePlatform?: () => boolean }; __TAURI_INTERNALS__?: unknown };
+  return Boolean(w.Capacitor?.isNativePlatform?.()) || w.__TAURI_INTERNALS__ !== undefined || location.hostname === 'tauri.localhost';
+}
+
 export function inFrame(): boolean {
   try {
     return window.self !== window.top;

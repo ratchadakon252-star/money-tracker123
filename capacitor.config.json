@@ -1,0 +1,8 @@
+{
+  "appId": "com.jodtang.app",
+  "appName": "จดตังค์",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#071b4d"
+  }
+}

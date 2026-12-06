@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { authMessage, resetPassword, signInEmail, signInGoogle, signUpEmail } from '../lib/auth';
+import { authMessage, inNativeShell, resetPassword, signInEmail, signInGoogle, signUpEmail } from '../lib/auth';
+
+const native = inNativeShell();
 import { ChartPie, PencilLine, Smartphone } from 'lucide-react';
 import { Brand, Mascot } from '../ui/Brand';
 
@@ -95,7 +97,11 @@ export function AuthScreen() {
           </div>
         )}
 
-        {mode !== 'reset' && (
+        {mode !== 'reset' && native && (
+          <p className="muted small">ในแอปที่ติดตั้ง ใช้อีเมลกับรหัสผ่านเข้าระบบ</p>
+        )}
+
+        {mode !== 'reset' && !native && (
           <>
             <button type="button" className="btn btn-google" onClick={() => void run(signInGoogle)} disabled={busy}>
               <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">

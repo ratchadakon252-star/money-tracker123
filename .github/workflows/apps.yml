@@ -1,0 +1,101 @@
+# Builds the files friends can download: an Android .apk and a Windows installer .exe.
+# Runs on GitHub's computers. Start it from the Actions tab ("Run workflow").
+# Needs one secret: FIREBASE_APPLET_CONFIG = the text of firebase-applet-config.json.
+name: Build app files
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Firebase config
+        env:
+          CFG: ${{ secrets.FIREBASE_APPLET_CONFIG }}
+        run: |
+          if [ -z "$CFG" ]; then echo "::error::Add the FIREBASE_APPLET_CONFIG secret first (Settings > Secrets and variables > Actions)"; exit 1; fi
+          printf '%s' "$CFG" > firebase-applet-config.json
+          node -e "const c=JSON.parse(require('fs').readFileSync('firebase-applet-config.json','utf8')); if(!c.apiKey||!c.projectId||!c.appId) throw new Error('config is missing apiKey/projectId/appId')"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Android project
+        run: |
+          npm i --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap add android
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for d in android/app/src/main/res/mipmap-*; do
+            cp public/icon-192.png "$d/ic_launcher.png"
+            cp public/icon-192.png "$d/ic_launcher_round.png"
+            cp public/icon-192.png "$d/ic_launcher_foreground.png"
+          done
+      - name: Build APK
+        run: cd android && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Jodtang.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jodtang-android
+          path: Jodtang.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Firebase config
+        shell: bash
+        env:
+          CFG: ${{ secrets.FIREBASE_APPLET_CONFIG }}
+        run: |
+          if [ -z "$CFG" ]; then echo "::error::Add the FIREBASE_APPLET_CONFIG secret first"; exit 1; fi
+          printf '%s' "$CFG" > firebase-applet-config.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx --yes @tauri-apps/cli@2 icon public/icon-512.png
+      - run: npx --yes @tauri-apps/cli@2 build
+      - name: Collect installer
+        shell: bash
+        run: cp src-tauri/target/release/bundle/nsis/*.exe Jodtang-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jodtang-windows
+          path: Jodtang-Setup.exe
+
+  # Public download page: anyone with the link can get the files, no GitHub login needed.
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-${{ github.run_number }}
+          name: จดตังค์ (build ${{ github.run_number }})
+          body: |
+            Jodtang.apk = มือถือ Android
+            Jodtang-Setup.exe = คอม Windows
+            iPhone: เปิดเว็บแล้วกด แชร์ > เพิ่มไปยังหน้าจอโฮม
+          files: |
+            Jodtang.apk
+            Jodtang-Setup.exe
