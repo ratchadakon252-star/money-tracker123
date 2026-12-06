@@ -1,5 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
+import { inFrame, inNativeShell } from './lib/auth';
+import { isStandalone } from './lib/install';
+import { InstallGate } from './screens/InstallGate';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import {
   ChartColumnBig,
   ChartPie,
@@ -15,7 +19,7 @@ import { Tour, tourDone } from './ui/Tour';
 import { InsightsScreen } from './screens/InsightsScreen';
 import { Onboarding } from './screens/Onboarding';
 import { loadProfile } from './lib/profile';
-import { Brand } from './ui/Brand';
+import { Brand, Mascot } from './ui/Brand';
 import type { Transaction } from './types';
 import { firebaseReady } from './lib/firebase';
 import { monthOf, todayKey, yearOf } from './lib/dates';
@@ -30,22 +34,58 @@ import { ToastProvider } from './ui/Toast';
 import { TxForm } from './ui/TxForm';
 import { UpdatePrompt } from './ui/UpdatePrompt';
 
+/**
+ * In a normal browser tab the app is not usable: only the install page shows.
+ * Exceptions: the installed app itself, the Android/Windows shells, a dev server,
+ * and AI Studio's preview frame (so the app can still be edited there).
+ */
+function mustInstall(): boolean {
+  if (import.meta.env.DEV) return false;
+  return !isStandalone() && !inNativeShell() && !inFrame();
+}
+
 export function App() {
+  const [gate] = useState(mustInstall);
   return (
-    <ToastProvider>
-      {firebaseReady ? <Gate /> : <Setup />}
-      <UpdatePrompt />
-    </ToastProvider>
+    <ErrorBoundary>
+      <ToastProvider>
+        {gate ? <InstallGate /> : firebaseReady ? <Gate /> : <Setup />}
+        {!gate && <UpdatePrompt />}
+      </ToastProvider>
+    </ErrorBoundary>
+  );
+}
+
+/** Loading screen that never leaves you stuck: after 10 s it offers a reload. */
+function Splash() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSlow(true), 10000);
+    return () => window.clearTimeout(t);
+  }, []);
+  return (
+    <main className="splash" aria-busy="true">
+      <Mascot pose="standing" size={120} />
+      {slow ? (
+        <div className="splash-slow">
+          <p className="muted">โหลดนานกว่าปกติ เช็กเน็ตแล้วลองใหม่</p>
+          <button type="button" className="btn btn-main" onClick={() => window.location.reload()}>
+            โหลดใหม่
+          </button>
+        </div>
+      ) : (
+        <span className="spinner" aria-label="กำลังโหลด" />
+      )}
+    </main>
   );
 }
 
 function Gate() {
   const auth = useAuth();
-  // First visit on this device: two quick questions, then sign-in.
   // First visit on this device: welcome slides -> two questions -> sign-in.
   const [welcomed, setWelcomed] = useState(welcomeSeen);
   const [asked, setAsked] = useState(() => loadProfile() !== null);
-  if (auth.status === 'loading') return <div className="splash" aria-busy="true" />;
+  if (auth.status === 'loading') return <Splash />;
   if (auth.status === 'out') {
     if (!welcomed) return <Welcome onDone={() => setWelcomed(true)} />;
     if (!asked) return <Onboarding onDone={() => setAsked(true)} />;
