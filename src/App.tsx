@@ -59,7 +59,7 @@ type Tab = 'month' | 'insights' | 'budget' | 'year' | 'settings';
 
 const TABS: { id: Tab; label: string; Icon: LucideIcon }[] = [
   { id: 'month', label: 'ภาพรวม', Icon: LayoutDashboard },
-  { id: 'insights', label: 'สถิติ', Icon: ChartPie },
+  { id: 'insights', label: 'สรุป', Icon: ChartPie },
   { id: 'budget', label: 'งบ', Icon: Target },
   { id: 'year', label: 'ทั้งปี', Icon: ChartColumnBig },
   { id: 'settings', label: 'ตั้งค่า', Icon: Settings },
@@ -139,9 +139,10 @@ function Shell({ user }: { user: User }) {
             onAdd={openAdd}
             onEdit={(tx) => setSheet({ editing: tx })}
             onBudgets={() => setTab('budget')}
+            onTips={() => setTab('insights')}
           />
         )}
-        {tab === 'insights' && <InsightsScreen month={month} onMonth={setMonth} items={data.items} />}
+        {tab === 'insights' && <InsightsScreen month={month} onMonth={setMonth} items={data.items} limits={limits} />}
         {tab === 'budget' && (
           <BudgetScreen uid={user.uid} month={month} onMonth={setMonth} items={data.items} limits={limits} />
         )}

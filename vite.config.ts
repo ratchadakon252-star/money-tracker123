@@ -67,9 +67,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Firebase changes less often than the app, so browsers keep it cached across updates.
-        // The AI part stays out of it so it can load later, only when asked for.
         manualChunks: (id) => {
-          if (/node_modules\/(@firebase\/ai|firebase\/ai)\//.test(id)) return undefined;
           if (/node_modules\/(@firebase|firebase)\//.test(id)) return 'firebase';
           if (/node_modules\/(recharts|d3-|victory-vendor|@reduxjs|immer|reselect|decimal\.js)/.test(id)) return 'charts';
           return undefined;

@@ -111,6 +111,7 @@ describe('screens render', () => {
         onAdd={noop}
         onEdit={noop}
         onBudgets={noop}
+        onTips={noop}
       />,
     );
     expect(html).toContain('ธันวาคม 2569');
@@ -137,9 +138,10 @@ describe('screens render', () => {
     ['with data', items],
     ['empty', []],
   ])('InsightsScreen %s', (_n, list) => {
-    const html = renderToString(<InsightsScreen month="2026-12" onMonth={noop} items={list} />);
+    const html = renderToString(<InsightsScreen month="2026-12" onMonth={noop} items={list} limits={{}} />);
     if (list.length) {
       expect(html).toContain('เทียบหมวดกับเดือนก่อน');
+      expect(html).toContain('น้องฝนสรุปให้');
       expect(html).toContain('เดินทาง');
     } else expect(html).toContain('ยังไม่มีข้อมูล');
   });

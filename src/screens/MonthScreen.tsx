@@ -4,7 +4,6 @@ import type { BudgetLimits, Transaction } from '../types';
 import { categoryOf } from '../lib/categories';
 import { addMonths, dayLabel, monthLabel, monthOf, todayKey } from '../lib/dates';
 import { formatBaht, formatSigned } from '../lib/money';
-import { goalHint, loadProfile } from '../lib/profile';
 import { MoneyHero } from '../ui/MoneyHero';
 import {
   avgPerDay,
@@ -13,10 +12,9 @@ import {
   dailySeries,
   groupByDay,
   inMonth,
-  savingsRate,
   totals,
 } from '../lib/summary';
-import { AdviceCard } from '../ui/AdviceCard';
+import { TipsTeaser } from '../ui/TipsCard';
 import { Bar, Baht, Empty, MonthSwitch } from '../ui/bits';
 import { CategoryIcon } from '../ui/CategoryIcon';
 import { DailyChart, Donut, toBaht } from '../ui/charts';
@@ -30,6 +28,7 @@ export function MonthScreen({
   onAdd,
   onEdit,
   onBudgets,
+  onTips,
 }: {
   month: string;
   onMonth: (m: string) => void;
@@ -39,6 +38,7 @@ export function MonthScreen({
   onAdd: () => void;
   onEdit: (t: Transaction) => void;
   onBudgets: () => void;
+  onTips: () => void;
 }) {
   const [search, setSearch] = useState('');
 
@@ -75,10 +75,7 @@ export function MonthScreen({
   const budgetLimit = budgets.reduce((s, r) => s + r.limit, 0);
   const budgetSpent = budgets.reduce((s, r) => s + r.spent, 0);
   const budgetRatio = budgetLimit ? budgetSpent / budgetLimit : 0;
-  const hint = useMemo(
-    () => goalHint(loadProfile()?.goal, savingsRate(t), budgetLimit ? budgetRatio : null),
-    [t, budgetLimit, budgetRatio],
-  );
+
 
   return (
     <div className="screen">
@@ -92,7 +89,7 @@ export function MonthScreen({
         note={avg !== null && t.expense > 0 ? `จ่ายเฉลี่ยวันละ ฿${formatBaht(avg)}` : undefined}
       />
 
-      {hint && <p className="goal-hint">{hint}</p>}
+      <TipsTeaser month={month} items={items} limits={limits} onOpen={onTips} />
 
       {budgetLimit > 0 && (
         <button type="button" className="card budget-strip" onClick={onBudgets}>
@@ -233,7 +230,6 @@ export function MonthScreen({
                 );
               })}
             </ul>
-            <AdviceCard month={month} totals={t} cats={cats} />
           </section>
         )}
       </div>

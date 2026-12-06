@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { CalendarDays, Flame, Receipt, TrendingDown, TrendingUp } from 'lucide-react';
-import type { Transaction } from '../types';
+import type { BudgetLimits, Transaction } from '../types';
 import { categoryOf } from '../lib/categories';
-import { addMonths, dayLabel, monthLabel, shortMonth, todayKey } from '../lib/dates';
+import { addMonths, dayLabel, monthLabel, monthOf, shortMonth, todayKey } from '../lib/dates';
+import { TipsCard } from '../ui/TipsCard';
 import { formatBaht } from '../lib/money';
 import { avgPerDay, biggestExpense, byCategory, change, inMonth, monthSeries, weekdaySpend } from '../lib/summary';
 import { Baht, Empty, MonthSwitch } from '../ui/bits';
@@ -20,11 +21,19 @@ export function InsightsScreen({
   month,
   onMonth,
   items,
+  limits,
 }: {
   month: string;
   onMonth: (m: string) => void;
   items: Transaction[];
+  limits: BudgetLimits;
 }) {
+  // Every month with at least one entry, newest first, plus this month.
+  const months = useMemo(() => {
+    const set = new Set(items.map((t) => t.date.slice(0, 7)));
+    set.add(monthOf(todayKey()));
+    return [...set].filter((m) => m <= monthOf(todayKey())).sort().reverse();
+  }, [items]);
   const six = useMemo(() => monthSeries(items, month, 6), [items, month]);
   const twelve = useMemo(() => monthSeries(items, month, 12), [items, month]);
   const monthTx = useMemo(() => inMonth(items, month), [items, month]);
@@ -57,6 +66,8 @@ export function InsightsScreen({
   return (
     <div className="screen">
       <MonthSwitch month={month} onChange={onMonth} />
+
+      <TipsCard month={month} items={items} limits={limits} months={months} onMonth={onMonth} />
 
       {!hasAny ? (
         <section className="card">

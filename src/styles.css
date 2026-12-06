@@ -3200,3 +3200,114 @@ img.brand-tile {
   border-radius: 0 !important;
   border-top: 2px dashed #94a3b8;
 }
+
+/* v2.6: summary and advice without AI */
+.tips-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.tips-mascot {
+  flex: none;
+}
+
+.month-pick select {
+  margin: 4px 0 2px;
+  height: 38px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font: 600 0.95rem var(--font);
+}
+
+.tips-sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.tips {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tip {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.tip-icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.tip-warn {
+  border-color: color-mix(in srgb, var(--warn) 40%, var(--line));
+  background: color-mix(in srgb, var(--warn) 7%, var(--card));
+}
+
+.tip-warn .tip-icon {
+  color: var(--warn);
+}
+
+.tip-good {
+  border-color: color-mix(in srgb, var(--inc) 35%, var(--line));
+  background: color-mix(in srgb, var(--inc) 7%, var(--card));
+}
+
+.tip-good .tip-icon {
+  color: var(--inc);
+}
+
+.tip-info .tip-icon {
+  color: var(--accent);
+}
+
+.tip-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.tip-action {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.tips-teaser {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.tips-teaser .tips {
+  margin: 0;
+}
+
+.tips-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

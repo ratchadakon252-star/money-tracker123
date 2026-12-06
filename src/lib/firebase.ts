@@ -46,9 +46,6 @@ const databaseId = pick(applet?.firestoreDatabaseId, env.VITE_FIREBASE_DATABASE_
 /** False until Firebase is linked. The app shows a setup page instead of crashing. */
 export const firebaseReady = Boolean(config.apiKey && config.projectId && config.appId);
 
-/** AI advice is on by default. Set VITE_AI_MODEL=off to hide the button. */
-const rawModel = (typeof env.VITE_AI_MODEL === 'string' ? env.VITE_AI_MODEL : '').trim();
-export const aiModel = rawModel.toLowerCase() === 'off' ? '' : rawModel || 'gemini-3.8-flash';
 
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;

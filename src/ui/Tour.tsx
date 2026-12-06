@@ -48,7 +48,7 @@ export const TOUR: Step[] = [
   { target: 'hero', title: 'เงินคงเหลือ', text: 'ตัวเลขใหญ่คือเงินที่เหลือเดือนนี้ ข้างล่างคือรายรับกับรายจ่าย', pose: 'standing', act: 'point', Prop: Wallet },
   { target: 'month-switch', title: 'ดูเดือนอื่น', text: 'กดลูกศรซ้ายขวาเพื่อย้อนดูเดือนก่อนๆ', pose: 'thinking', act: 'peek', Prop: CalendarDays },
   { target: 'add', title: 'จดรายการ', text: 'กดปุ่มนี้ ใส่ยอด เลือกหมวด แล้วกดจด กดรายการเดิมเพื่อแก้หรือลบได้', pose: 'jump', act: 'hop', Prop: Plus },
-  { target: 'nav-insights', title: 'สถิติ', text: 'กราฟ 6 เดือน เงินเก็บโตขึ้นแค่ไหน และจ่ายวันไหนเยอะ', pose: 'thinking', act: 'peek', Prop: ChartPie },
+  { target: 'nav-insights', title: 'สรุปและคำแนะนำ', text: 'เลือกเดือนไหนก็ได้ น้องฝนจะสรุปให้ว่าควรปรับอะไร พร้อมกราฟ 6 เดือน', pose: 'thinking', act: 'peek', Prop: ChartPie },
   { target: 'nav-budget', title: 'ตั้งงบ', text: 'ตั้งงบแต่ละหมวด แอปจะบอกเมื่อใกล้เกิน', pose: 'standing', act: 'point', Prop: Target },
   { target: 'nav-year', title: 'ทั้งปี', text: 'สรุปทั้งปีเป็นกราฟและตาราง กดชื่อเดือนเพื่อดูรายละเอียด', pose: 'sitting', act: 'rest', Prop: ChartColumnBig },
   { target: 'nav-settings', title: 'ตั้งค่า', text: 'เปลี่ยนธีม แชร์สรุปเข้า LINE และส่งออกเป็น Excel', pose: 'sitting', act: 'rest', Prop: Settings },
