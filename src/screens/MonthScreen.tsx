@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus, Search, TriangleAlert } from 'lucide-react';
 import type { BudgetLimits, Transaction } from '../types';
 import { categoryOf } from '../lib/categories';
-import { addMonths, dayLabel, monthLabel, todayKey } from '../lib/dates';
+import { addMonths, dayLabel, monthLabel, monthOf, todayKey } from '../lib/dates';
 import { formatBaht, formatSigned } from '../lib/money';
 import { goalHint, loadProfile } from '../lib/profile';
 import { MoneyHero } from '../ui/MoneyHero';
@@ -60,6 +60,8 @@ export function MonthScreen({
     [monthTx, month],
   );
   const avg = avgPerDay(monthTx, month, todayKey());
+  const today = todayKey();
+  const todayDay = monthOf(today) === month ? Number(today.slice(8, 10)) : null;
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -113,13 +115,18 @@ export function MonthScreen({
       {monthTx.length > 0 && (
         <section className="card" aria-label="รายวัน">
           <div className="card-head">
-            <h2 className="card-title">ความเคลื่อนไหวรายวัน</h2>
+            <h2 className="card-title">จ่ายแต่ละวัน</h2>
             <div className="legend small">
               <span className="key" style={{ background: '#EF4444' }} /> จ่าย
-              <span className="key" style={{ background: '#3B82F6' }} /> เหลือสะสม
+              {todayDay !== null && (
+                <>
+                  <span className="key" style={{ background: '#3B82F6' }} /> วันนี้
+                </>
+              )}
+              <span className="key key-dash" /> เฉลี่ย
             </div>
           </div>
-          <DailyChart data={daily} monthName={monthLabel(month)} />
+          <DailyChart data={daily} monthName={monthLabel(month)} todayDay={todayDay} />
         </section>
       )}
 

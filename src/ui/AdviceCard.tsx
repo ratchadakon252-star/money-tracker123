@@ -4,7 +4,7 @@ import { aiModel } from '../lib/firebase';
 import type { CategoryTotal, Totals } from '../lib/summary';
 import { useOnline } from './hooks';
 
-type State = { kind: 'idle' } | { kind: 'busy' } | { kind: 'done'; advice: Advice } | { kind: 'fail' };
+type State = { kind: 'idle' } | { kind: 'busy' } | { kind: 'done'; advice: Advice } | { kind: 'fail'; reason: string };
 
 /** Asks only when the user taps, so the AI quota is not spent on every visit. */
 export function AdviceCard({ month, totals, cats }: { month: string; totals: Totals; cats: CategoryTotal[] }) {
@@ -25,14 +25,20 @@ export function AdviceCard({ month, totals, cats }: { month: string; totals: Tot
     const askedFor = key;
     setState({ kind: 'busy' });
     // The AI library is big, so it only downloads the first time someone taps.
-    import('../lib/advice')
-      .then((m) => m.getAdvice(month, totals, cats))
-      .then(
-      (advice) => {
-        if (current.current === askedFor) setState({ kind: 'done', advice });
-      },
+    import('../lib/advice').then(
+      (m) =>
+        m.getAdvice(month, totals, cats).then(
+          (advice) => {
+            if (current.current === askedFor) setState({ kind: 'done', advice });
+          },
+          (e: unknown) => {
+            // Logged so the real cause shows in the browser console / AI Studio.
+            console.error('AI advice failed:', e);
+            if (current.current === askedFor) setState({ kind: 'fail', reason: m.ADVICE_ERROR_TEXT[m.adviceError(e)] });
+          },
+        ),
       () => {
-        if (current.current === askedFor) setState({ kind: 'fail' });
+        if (current.current === askedFor) setState({ kind: 'fail', reason: 'โหลดส่วน AI ไม่ได้ ลองรีเฟรชหน้า' });
       },
     );
   };
@@ -54,7 +60,7 @@ export function AdviceCard({ month, totals, cats }: { month: string; totals: Tot
         </>
       ) : (
         <>
-          {state.kind === 'fail' && <p className="form-error">ตอนนี้ AI ตอบไม่ได้ ลองใหม่ภายหลัง</p>}
+          {state.kind === 'fail' && <p className="form-error">{state.reason}</p>}
           <button type="button" className="btn btn-quiet" onClick={ask} disabled={!online || state.kind === 'busy'}>
             {state.kind === 'busy' ? 'กำลังคิด…' : online ? 'ขอความเห็นเดือนนี้' : 'ต้องต่อเน็ตก่อน'}
           </button>

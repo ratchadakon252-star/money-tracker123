@@ -57,7 +57,7 @@
 2. เปิด **Authentication** แล้วเปิด **Google** กับ **Email/Password**
 3. เปิด **Firestore Database**
 4. เพิ่มเว็บแอป แล้วคัดลอกค่า config
-5. คัดลอก `.env.example` เป็น `.env.local` แล้วใส่ค่า
+5. คัดลอก `.env.local.example` เป็น `.env.local` แล้วใส่ค่า
 6. รันคำสั่ง:
 
 ```bash

@@ -9,6 +9,39 @@ export interface Advice {
   tips: string[];
 }
 
+/** Free-tier models from the Firebase AI Logic list, newest first. */
+const FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+
+function modelChain(): string[] {
+  return [aiModel, ...FALLBACK_MODELS.filter((m) => m !== aiModel)];
+}
+
+export type AdviceError = 'setup' | 'model' | 'quota' | 'offline' | 'appcheck' | 'other';
+
+/** Sorts a Firebase AI error into something we can tell the user plainly. */
+export function adviceError(e: unknown): AdviceError {
+  const raw = `${(e as { code?: unknown })?.code ?? ''} ${(e as { message?: unknown })?.message ?? ''} ${JSON.stringify(
+    (e as { customErrorData?: unknown })?.customErrorData ?? '',
+  )}`.toLowerCase();
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+  if (/network|failed to fetch|fetch-error/.test(raw) && !/40\d/.test(raw)) return 'offline';
+  if (/app.?check|appcheck/.test(raw)) return 'appcheck';
+  if (/api-not-enabled|service_disabled|has not been used|is disabled|firebasevertexai|firebaseml|permission_denied|403/.test(raw))
+    return 'setup';
+  if (/not.?found|404|is not supported|unsupported model|invalid model/.test(raw)) return 'model';
+  if (/quota|429|resource_exhausted|rate/.test(raw)) return 'quota';
+  return 'other';
+}
+
+export const ADVICE_ERROR_TEXT: Record<AdviceError, string> = {
+  setup: 'ยังไม่ได้เปิด AI ในโปรเจกต์ Firebase: ไปที่ Firebase console > AI Logic > Get started แล้วเลือก Gemini Developer API',
+  model: 'โมเดล AI ที่ตั้งไว้ใช้ไม่ได้ ลองลบค่า VITE_AI_MODEL ออก',
+  quota: 'วันนี้ใช้ AI ครบโควตาฟรีแล้ว ลองใหม่พรุ่งนี้',
+  offline: 'ไม่มีเน็ต ต่อเน็ตแล้วลองใหม่',
+  appcheck: 'App Check บล็อกอยู่ เช็ก VITE_APPCHECK_SITE_KEY หรือปิดการบังคับ App Check ของ AI Logic',
+  other: 'ตอนนี้ AI ตอบไม่ได้ ลองใหม่ภายหลัง',
+};
+
 const schema = Schema.object({
   properties: {
     summary: Schema.string(),
@@ -41,8 +74,22 @@ export async function getAdvice(month: string, t: Totals, cats: CategoryTotal[])
     'ห้ามแนะนำการลงทุนเฉพาะตัว ห้ามเดาข้อมูลที่ไม่มี',
   ].join('\n');
 
-  const res = await model.generateContent(prompt);
-  const parsed: unknown = JSON.parse(res.response.text());
+  // Try the chosen model first. If that model name is not offered on this project,
+  // fall back to the other free-tier ones before giving up.
+  let lastErr: unknown = null;
+  let text: string | null = null;
+  for (const name of modelChain()) {
+    const m = name === aiModel ? model : getGenerativeModel(ai, { model: name, generationConfig: model.generationConfig });
+    try {
+      text = (await m.generateContent(prompt)).response.text();
+      break;
+    } catch (e) {
+      lastErr = e;
+      if (adviceError(e) !== 'model') break;
+    }
+  }
+  if (text === null) throw lastErr ?? new Error('no-model');
+  const parsed: unknown = JSON.parse(text);
   if (
     typeof parsed !== 'object' || parsed === null ||
     typeof (parsed as Advice).summary !== 'string' ||

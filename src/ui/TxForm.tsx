@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { Transaction, TxInput, TxType } from '../types';
 import { categoriesOf, isCategoryFor } from '../lib/categories';
-import { amountToInput, parseAmount } from '../lib/money';
+import { amountToInput, cleanAmountTyping, parseAmount } from '../lib/money';
 import { addTx, removeTx, restoreTx, updateTx } from '../lib/repo';
 import { MAX_NOTE, validateTx } from '../lib/validate';
 import { CategoryIcon } from './CategoryIcon';
@@ -116,7 +116,7 @@ export function TxForm({
           placeholder="0"
           value={amount}
           onChange={(e) => {
-            setAmount(e.target.value);
+            setAmount(cleanAmountTyping(e.target.value));
             setError(null);
           }}
           aria-invalid={error !== null && parseAmount(amount) === null}

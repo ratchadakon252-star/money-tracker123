@@ -187,7 +187,7 @@ function Setup() {
         <p className="strong">บนคอม</p>
         <ol>
           <li>
-            คัดลอก <code>.env.example</code> เป็น <code>.env.local</code>
+            คัดลอก <code>.env.local.example</code> เป็น <code>.env.local</code>
           </li>
           <li>ใส่ค่าจาก Firebase console</li>
           <li>

@@ -3,6 +3,6 @@ dist/
 dev-dist/
 .env
 .env.*
-!.env.example
+!.env.local.example
 *.log
 .firebase/

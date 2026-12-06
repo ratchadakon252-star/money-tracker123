@@ -118,30 +118,94 @@ export interface DayRow {
   balance: number;
 }
 
-/** Bars = spent each day, line = money left so far. */
-export function DailyChart({ data, monthName }: { data: DayRow[]; monthName: string }) {
+/**
+ * One thing only: how much went out each day.
+ * Today is blue, the dashed line is the daily average, days after today are hidden.
+ */
+export function DailyChart({
+  data,
+  monthName,
+  todayDay,
+}: {
+  data: DayRow[];
+  monthName: string;
+  /** Day number of today when this is the running month, else null. */
+  todayDay: number | null;
+}) {
   const reduced = useReducedMotion();
+  const shown = todayDay ? data.filter((d) => d.day <= todayDay) : data;
+  const rows = shown.map((d) => ({
+    day: d.day,
+    past: d.day === todayDay ? 0 : d.expense,
+    today: d.day === todayDay ? d.expense : 0,
+  }));
+  const spentDays = shown.filter((d) => d.expense > 0);
+  const avg = shown.length ? shown.reduce((s, d) => s + d.expense, 0) / shown.length : 0;
+  const top = spentDays.reduce<DayRow | null>((a, b) => (!a || b.expense > a.expense ? b : a), null);
+  const baht = (v: number) => `฿${formatBaht(Math.round(v * 100))}`;
+
+  if (spentDays.length === 0) return <p className="muted pad">เดือนนี้ยังไม่มีรายจ่าย</p>;
+
   return (
-    <div role="img" aria-label={`รายจ่ายรายวันและเงินคงเหลือ ${monthName}`}>
-      <ResponsiveContainer width="100%" height={220}>
-        <ComposedChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -12 }}>
-          <CartesianGrid stroke={C.grid} vertical={false} />
-          <XAxis dataKey="day" {...axisProps} interval="preserveStartEnd" minTickGap={12} />
-          <YAxis {...axisProps} tickFormatter={axisBaht} width={48} />
-          <ReferenceLine y={0} stroke={C.axis} strokeOpacity={0.5} />
-          <Tooltip cursor={{ fill: C.grid }} content={tip((l) => `วันที่ ${String(l)} ${monthName}`)} />
-          <Bar dataKey="expense" name="จ่าย" fill={C.exp} radius={[3, 3, 0, 0]} maxBarSize={14} isAnimationActive={!reduced} />
-          <Line
-            dataKey="balance"
-            name="เหลือสะสม"
-            type="monotone"
-            stroke={C.accent}
-            strokeWidth={2}
-            dot={false}
-            isAnimationActive={!reduced}
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
+    <div>
+      <div className="daily-facts">
+        <div>
+          <span className="label">เฉลี่ยต่อวัน</span>
+          <span className="num strong">{baht(avg)}</span>
+        </div>
+        {top && (
+          <div>
+            <span className="label">วันที่จ่ายมากสุด</span>
+            <span className="num strong">
+              {top.day} · {baht(top.expense)}
+            </span>
+          </div>
+        )}
+        <div>
+          <span className="label">วันที่มีรายจ่าย</span>
+          <span className="num strong">
+            {spentDays.length}/{shown.length} วัน
+          </span>
+        </div>
+      </div>
+      <div role="img" aria-label={`รายจ่ายแต่ละวัน ${monthName} เฉลี่ยวันละ ${baht(avg)}`}>
+        <ResponsiveContainer width="100%" height={190}>
+          <BarChart data={rows} margin={{ top: 12, right: 4, bottom: 0, left: -12 }} barCategoryGap="20%">
+            <CartesianGrid stroke={C.grid} vertical={false} />
+            <XAxis dataKey="day" {...axisProps} interval="preserveStartEnd" minTickGap={14} />
+            <YAxis {...axisProps} tickFormatter={axisBaht} width={48} />
+            <Tooltip
+              cursor={{ fill: C.grid }}
+              content={(p: AnyTipProps) => {
+                const row = (p.payload as { payload?: { past: number; today: number } }[] | undefined)?.[0]?.payload;
+                if (!p.active || !row) return null;
+                return (
+                  <div className="chart-tip">
+                    <p className="chart-tip-title">
+                      วันที่ {String(p.label)} {monthName}
+                    </p>
+                    <p className="chart-tip-row">
+                      <span className="key" style={{ background: row.today ? C.accent : C.exp }} />
+                      <span>จ่าย</span>
+                      <span className="num">{baht(row.past + row.today)}</span>
+                    </p>
+                  </div>
+                );
+              }}
+            />
+            {avg > 0 && (
+              <ReferenceLine
+                y={avg}
+                stroke={C.axis}
+                strokeDasharray="4 4"
+                label={{ value: 'เฉลี่ย', position: 'insideTopRight', fill: C.axis, fontSize: 11 }}
+              />
+            )}
+            <Bar dataKey="past" stackId="d" fill={C.exp} radius={[4, 4, 0, 0]} maxBarSize={16} isAnimationActive={!reduced} />
+            <Bar dataKey="today" stackId="d" fill={C.accent} radius={[4, 4, 0, 0]} maxBarSize={16} isAnimationActive={!reduced} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }
