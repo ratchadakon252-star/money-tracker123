@@ -119,7 +119,7 @@ export function TipsTeaser({
   const first = r.tips[0];
   if (r.kind === 'future') return null;
   return (
-    <section className="card tips-teaser" aria-label="คำแนะนำ">
+    <section className="card tips-teaser" aria-label="คำแนะนำ" data-tour="tips">
       <Mascot pose="standing" size={52} className="tips-mascot" />
       <div className="grow">
         {first ? (

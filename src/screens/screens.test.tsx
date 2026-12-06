@@ -6,7 +6,9 @@ import { InsightsScreen } from './InsightsScreen';
 import { Onboarding } from './Onboarding';
 import { AuthScreen } from './AuthScreen';
 import { SLIDES, Welcome } from './Welcome';
-import { TOUR } from '../ui/Tour';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { place, TOUR } from '../ui/Tour';
 import { Scene } from '../ui/Scenes';
 import { MonthScreen } from './MonthScreen';
 import { YearScreen } from './YearScreen';
@@ -82,9 +84,32 @@ describe('welcome questions', () => {
       expect(s.Prop).toBeTruthy();
     }
   });
-  it('every tour step that points somewhere has a target name', () => {
-    const targets = TOUR.filter((s) => s.target).map((s) => s.target);
-    expect(targets).toEqual(['hero', 'month-switch', 'add', 'nav-insights', 'nav-budget', 'nav-year', 'nav-settings', 'help']);
+  it('every tour target exists in the app markup', () => {
+    const html =
+      renderToString(
+        <MonthScreen
+          month="2026-12"
+          onMonth={noop}
+          items={items}
+          loading={false}
+          limits={{}}
+          onAdd={noop}
+          onEdit={noop}
+          onBudgets={noop}
+          onTips={noop}
+        />,
+      ) + readFileSync(join(__dirname, '../App.tsx'), 'utf8');
+    for (const s of TOUR) {
+      if (!s.target) continue;
+      const literal = `data-tour="${s.target}"`;
+      const nav = s.target.startsWith('nav-') && html.includes('data-tour={`nav-${t.id}`}') && html.includes(`id: '${s.target.slice(4)}'`);
+      expect(html.includes(literal) || nav, s.target).toBe(true);
+    }
+  });
+  it('tour card goes below, above, or docks when the target is too tall', () => {
+    expect(place({ top: 100, left: 0, width: 100, height: 50 }, 200, 800)).toBe('below');
+    expect(place({ top: 700, left: 0, width: 100, height: 60 }, 200, 800)).toBe('above');
+    expect(place({ top: 20, left: 0, width: 100, height: 760 }, 200, 800)).toBe('dock');
   });
   it('labels answers', () => {
     expect(answerLabel({ id: 'freelance' }, OCCUPATIONS)).toBe('ฟรีแลนซ์');

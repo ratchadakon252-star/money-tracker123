@@ -162,7 +162,7 @@ export function MonthScreen({
           ) : days.length === 0 ? (
             <p className="muted pad">ไม่เจอรายการที่ค้นหา</p>
           ) : (
-            days.map((d) => (
+            days.map((d, di) => (
               <div className="day" key={d.date}>
                 <div className="day-head">
                   <span>{dayLabel(d.date)}</span>
@@ -172,11 +172,16 @@ export function MonthScreen({
                   </span>
                 </div>
                 <ul className="rows">
-                  {d.items.map((x) => {
+                  {d.items.map((x, xi) => {
                     const c = categoryOf(x.category, x.type);
                     return (
                       <li key={x.id}>
-                        <button type="button" className="row" onClick={() => onEdit(x)}>
+                        <button
+                          type="button"
+                          className="row"
+                          onClick={() => onEdit(x)}
+                          data-tour={di === 0 && xi === 0 ? 'row' : undefined}
+                        >
                           <CategoryIcon id={x.category} type={x.type} />
                           <span className="row-text">
                             <span className="row-cat">{c.name}</span>

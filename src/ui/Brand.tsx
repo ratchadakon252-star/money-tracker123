@@ -23,7 +23,6 @@ export function Mascot({ pose, size = 160, className }: { pose: MascotPose; size
       alt=""
       width={size}
       height={size}
-      loading="lazy"
       decoding="async"
       draggable={false}
     />
