@@ -3278,3 +3278,8 @@ img.brand-tile {
     transform: rotate(360deg);
   }
 }
+
+.login-intro {
+  align-self: center;
+  font-size: 0.9rem;
+}

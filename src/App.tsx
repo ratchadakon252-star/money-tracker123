@@ -89,7 +89,7 @@ function Gate() {
   if (auth.status === 'out') {
     if (!welcomed) return <Welcome onDone={() => setWelcomed(true)} />;
     if (!asked) return <Onboarding onDone={() => setAsked(true)} />;
-    return <AuthScreen />;
+    return <AuthScreen onIntro={() => setWelcomed(false)} />;
   }
   // key: a different account starts from a clean state.
   return <Shell key={auth.user.uid} user={auth.user} />;

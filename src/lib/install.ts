@@ -23,6 +23,13 @@ if (typeof window !== 'undefined') {
     ping();
   });
   window.addEventListener('appinstalled', () => {
+    // A fresh install starts fresh: welcome slides, questions and tour show again.
+    // (Removing the app does not clear the browser's saved data, so we do it here.)
+    try {
+      for (const k of ['mt.welcome.v1', 'mt.profile.v1', 'mt.tour.v1']) localStorage.removeItem(k);
+    } catch {
+      /* private mode */
+    }
     installed = true;
     offer = null;
     ping();

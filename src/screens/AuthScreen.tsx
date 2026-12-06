@@ -7,7 +7,7 @@ import { Brand, Mascot } from '../ui/Brand';
 
 type Mode = 'in' | 'up' | 'reset';
 
-export function AuthScreen() {
+export function AuthScreen({ onIntro }: { onIntro?: () => void }) {
   const [mode, setMode] = useState<Mode>('in');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -173,6 +173,11 @@ export function AuthScreen() {
           )}
         </div>
 
+        {onIntro && (
+          <button type="button" className="link login-intro" onClick={onIntro}>
+            ดูแนะนำแอปอีกครั้ง
+          </button>
+        )}
         <p className="muted small login-note">ข้อมูลของคุณเห็นได้แค่บัญชีคุณเท่านั้น</p>
       </div>
       </div>
