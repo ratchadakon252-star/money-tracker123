@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { authMessage, resetPassword, signInEmail, signInGoogle, signUpEmail } from '../lib/auth';
+import { Brand } from '../ui/Brand';
 
 type Mode = 'in' | 'up' | 'reset';
 
@@ -44,8 +45,8 @@ export function AuthScreen() {
   return (
     <main className="auth">
       <div className="auth-card">
-        <img src="/icon.svg" alt="" width="56" height="56" />
-        <h1>จดตังค์</h1>
+        <Brand size="lg" />
+        <h1 className="q-title">เข้าสู่ระบบ</h1>
         <p className="muted">จดรายรับรายจ่าย เปิดได้ทั้งมือถือและคอม ข้อมูลตรงกันทุกเครื่อง</p>
 
         {mode !== 'reset' && (

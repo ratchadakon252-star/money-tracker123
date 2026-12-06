@@ -7,6 +7,8 @@ import { monthLabel, todayKey } from '../lib/dates';
 import { allTx, importRows, wipeUser } from '../lib/repo';
 import { monthSummaryText } from '../lib/share';
 import { applyTheme, loadTheme, type Theme } from '../lib/theme';
+import { answerLabel, GOALS, loadProfile, OCCUPATIONS, type Profile } from '../lib/profile';
+import { Onboarding } from './Onboarding';
 import { byCategory, inMonth, totals } from '../lib/summary';
 import { useOnline } from '../ui/hooks';
 import { useToast } from '../ui/Toast';
@@ -16,6 +18,8 @@ export function SettingsScreen({ user, month, items }: { user: User; month: stri
   const online = useOnline();
   const monthTx = useMemo(() => inMonth(items, month), [items, month]);
   const [theme, setTheme] = useState<Theme>(loadTheme);
+  const [profile, setProfile] = useState<Profile | null>(loadProfile);
+  const [redo, setRedo] = useState(false);
 
   const share = async () => {
     const text = monthSummaryText(month, totals(monthTx), byCategory(monthTx, 'expense'));
@@ -48,6 +52,19 @@ export function SettingsScreen({ user, month, items }: { user: User; month: stri
     }
   };
 
+  if (redo) {
+    return (
+      <Onboarding
+        initial={profile}
+        onDone={(p) => {
+          setProfile(p);
+          setRedo(false);
+          toast.show('บันทึกคำตอบแล้ว');
+        }}
+      />
+    );
+  }
+
   return (
     <div className="screen settings">
       <h1 className="screen-title">ตั้งค่า</h1>
@@ -62,6 +79,24 @@ export function SettingsScreen({ user, month, items }: { user: User; month: stri
             <p className="muted small">{user.email}</p>
           </div>
         </div>
+      </section>
+
+      <section className="group">
+        <h2 className="section-title">เกี่ยวกับคุณ</h2>
+        <div className="item item-block">
+          <p className="cat-line">
+            <span className="muted">อาชีพ</span>
+            <span>{profile ? answerLabel(profile.occupation, OCCUPATIONS) : 'ไม่ระบุ'}</span>
+          </p>
+          <p className="cat-line">
+            <span className="muted">เป้าหมาย</span>
+            <span>{profile ? answerLabel(profile.goal, GOALS) : 'ไม่ระบุ'}</span>
+          </p>
+          <p className="muted small">เก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปไหน</p>
+        </div>
+        <button type="button" className="item" onClick={() => setRedo(true)}>
+          ตอบคำถามใหม่
+        </button>
       </section>
 
       <section className="group">

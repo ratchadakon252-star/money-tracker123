@@ -4,11 +4,12 @@ import type { BudgetLimits, Transaction } from '../types';
 import { categoryOf } from '../lib/categories';
 import { addMonths, dayLabel, monthLabel, todayKey } from '../lib/dates';
 import { formatBaht, formatSigned } from '../lib/money';
+import { goalHint, loadProfile } from '../lib/profile';
+import { MoneyHero } from '../ui/MoneyHero';
 import {
   avgPerDay,
   budgetRows,
   byCategory,
-  change,
   dailySeries,
   groupByDay,
   inMonth,
@@ -18,7 +19,7 @@ import {
 import { AdviceCard } from '../ui/AdviceCard';
 import { Bar, Baht, Empty, MonthSwitch } from '../ui/bits';
 import { CategoryIcon } from '../ui/CategoryIcon';
-import { DailyChart, Delta, Donut, toBaht } from '../ui/charts';
+import { DailyChart, Donut, toBaht } from '../ui/charts';
 
 export function MonthScreen({
   month,
@@ -59,7 +60,6 @@ export function MonthScreen({
     [monthTx, month],
   );
   const avg = avgPerDay(monthTx, month, todayKey());
-  const rate = savingsRate(t);
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -73,33 +73,24 @@ export function MonthScreen({
   const budgetLimit = budgets.reduce((s, r) => s + r.limit, 0);
   const budgetSpent = budgets.reduce((s, r) => s + r.spent, 0);
   const budgetRatio = budgetLimit ? budgetSpent / budgetLimit : 0;
+  const hint = useMemo(
+    () => goalHint(loadProfile()?.goal, savingsRate(t), budgetLimit ? budgetRatio : null),
+    [t, budgetLimit, budgetRatio],
+  );
 
   return (
     <div className="screen">
       <MonthSwitch month={month} onChange={onMonth} />
 
-      <section className="kpis" aria-label="สรุปเดือนนี้">
-        <div className="kpi">
-          <span className="label">รายรับ</span>
-          <Baht value={t.income} className="kpi-val inc" />
-          <Delta ratio={change(t.income, p.income)} goodWhenUp />
-        </div>
-        <div className="kpi">
-          <span className="label">รายจ่าย</span>
-          <Baht value={t.expense} className="kpi-val exp" />
-          <Delta ratio={change(t.expense, p.expense)} goodWhenUp={false} />
-        </div>
-        <div className="kpi">
-          <span className="label">คงเหลือ</span>
-          <Baht value={t.net} className={`kpi-val ${t.net < 0 ? 'neg' : ''}`} />
-          <span className="delta muted">{avg !== null ? `จ่ายเฉลี่ยวันละ ฿${formatBaht(avg)}` : 'ยังไม่ถึงเดือนนี้'}</span>
-        </div>
-        <div className="kpi">
-          <span className="label">อัตราการออม</span>
-          <span className="kpi-val num">{rate === null ? '-' : `${Math.round(rate * 100)}%`}</span>
-          <Bar ratio={rate === null ? 0 : Math.max(0, rate)} color="var(--accent)" label="อัตราการออม" />
-        </div>
-      </section>
+      <MoneyHero
+        title="คงเหลือเดือนนี้"
+        t={t}
+        prev={p}
+        prevName="เดือนก่อน"
+        note={avg !== null && t.expense > 0 ? `จ่ายเฉลี่ยวันละ ฿${formatBaht(avg)}` : undefined}
+      />
+
+      {hint && <p className="goal-hint">{hint}</p>}
 
       {budgetLimit > 0 && (
         <button type="button" className="card budget-strip" onClick={onBudgets}>

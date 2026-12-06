@@ -2,6 +2,9 @@ import { useState } from 'react';
 import type { User } from 'firebase/auth';
 import { ChartColumnBig, ChartPie, LayoutDashboard, Plus, Settings, Target, type LucideIcon } from 'lucide-react';
 import { InsightsScreen } from './screens/InsightsScreen';
+import { Onboarding } from './screens/Onboarding';
+import { loadProfile } from './lib/profile';
+import { Brand } from './ui/Brand';
 import type { Transaction } from './types';
 import { firebaseReady } from './lib/firebase';
 import { monthOf, todayKey, yearOf } from './lib/dates';
@@ -27,8 +30,13 @@ export function App() {
 
 function Gate() {
   const auth = useAuth();
+  // First visit on this device: two quick questions, then sign-in.
+  const [asked, setAsked] = useState(() => loadProfile() !== null);
   if (auth.status === 'loading') return <div className="splash" aria-busy="true" />;
-  if (auth.status === 'out') return <AuthScreen />;
+  if (auth.status === 'out') {
+    if (!asked) return <Onboarding onDone={() => setAsked(true)} />;
+    return <AuthScreen />;
+  }
   // key: a different account starts from a clean state.
   return <Shell key={auth.user.uid} user={auth.user} />;
 }
@@ -62,8 +70,7 @@ function Shell({ user }: { user: User }) {
     <div className="shell">
       <nav className="nav" aria-label="เมนู">
         <div className="brand">
-          <img src="/icon.svg" alt="" width="28" height="28" />
-          <span>จดตังค์</span>
+          <Brand />
         </div>
         {TABS.map((t) => (
           <button

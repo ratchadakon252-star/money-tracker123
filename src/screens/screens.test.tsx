@@ -1,7 +1,9 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { Transaction } from '../types';
+import { answerLabel, GOALS, goalHint, OCCUPATIONS, OTHER, SKIP } from '../lib/profile';
 import { InsightsScreen } from './InsightsScreen';
+import { Onboarding } from './Onboarding';
 import { MonthScreen } from './MonthScreen';
 import { YearScreen } from './YearScreen';
 
@@ -32,6 +34,24 @@ const items: Transaction[] = [
 
 const noop = () => undefined;
 
+describe('welcome questions', () => {
+  it('shows the first question with other and skip', () => {
+    const html = renderToString(<Onboarding onDone={noop} />);
+    expect(html).toContain('ตอนนี้ทำงานอะไรอยู่');
+    expect(html).toContain('อื่นๆ');
+    expect(html).toContain('ไม่ระบุ');
+    expect(html).toContain('Money Tracker');
+  });
+  it('labels answers', () => {
+    expect(answerLabel({ id: 'freelance' }, OCCUPATIONS)).toBe('ฟรีแลนซ์');
+    expect(answerLabel({ id: OTHER, text: ' ไรเดอร์ ' }, OCCUPATIONS)).toBe('ไรเดอร์');
+    expect(answerLabel({ id: OTHER, text: '' }, OCCUPATIONS)).toBe('อื่นๆ');
+    expect(answerLabel({ id: SKIP }, GOALS)).toBe('ไม่ระบุ');
+    expect(goalHint({ id: 'save' }, 0.25, null)).toContain('25%');
+    expect(goalHint({ id: SKIP }, 0.25, null)).toBeNull();
+  });
+});
+
 describe('screens render', () => {
   it.each([
     ['with data', items],
@@ -50,7 +70,11 @@ describe('screens render', () => {
       />,
     );
     expect(html).toContain('ธันวาคม 2569');
+    expect(html).toContain('คงเหลือเดือนนี้');
+    // Money left comes before the income/expense tiles.
+    expect(html.indexOf('hero-net')).toBeLessThan(html.indexOf('hero-split'));
     if (list.length) {
+      expect(html).toContain('มากกว่าเดือนก่อน');
       expect(html).toContain('เกินงบ');
       expect(html).toContain('BTS');
     } else expect(html).toContain('เดือนนี้ยังไม่มีรายการ');

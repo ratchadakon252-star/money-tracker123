@@ -3,10 +3,11 @@ import type { Transaction } from '../types';
 import { categoryOf } from '../lib/categories';
 import { shortMonth } from '../lib/dates';
 import { formatBaht } from '../lib/money';
-import { byCategory, change, savingsRate, totals, yearByMonth } from '../lib/summary';
+import { byCategory, savingsRate, totals, yearByMonth } from '../lib/summary';
 import { Bar, Baht, Chevron, Empty } from '../ui/bits';
 import { CategoryIcon } from '../ui/CategoryIcon';
-import { Delta, Donut, GrowthChart, toBaht, TrendChart } from '../ui/charts';
+import { Donut, GrowthChart, toBaht, TrendChart } from '../ui/charts';
+import { MoneyHero } from '../ui/MoneyHero';
 
 export function YearScreen({
   year,
@@ -54,30 +55,13 @@ export function YearScreen({
         </button>
       </div>
 
-      <section className="kpis" aria-label="สรุปทั้งปี">
-        <div className="kpi">
-          <span className="label">รายรับทั้งปี</span>
-          <Baht value={t.income} className="kpi-val inc" />
-          <Delta ratio={change(t.income, lt.income)} goodWhenUp />
-        </div>
-        <div className="kpi">
-          <span className="label">รายจ่ายทั้งปี</span>
-          <Baht value={t.expense} className="kpi-val exp" />
-          <Delta ratio={change(t.expense, lt.expense)} goodWhenUp={false} />
-        </div>
-        <div className="kpi">
-          <span className="label">เก็บได้ทั้งปี</span>
-          <Baht value={t.net} className={`kpi-val ${t.net < 0 ? 'neg' : ''}`} />
-          <span className="delta muted">
-            {active.length ? `เฉลี่ยเดือนละ ฿${formatBaht(Math.round(t.net / active.length))}` : '-'}
-          </span>
-        </div>
-        <div className="kpi">
-          <span className="label">อัตราการออม</span>
-          <span className="kpi-val num">{rate === null ? '-' : `${Math.round(rate * 100)}%`}</span>
-          <Bar ratio={rate === null ? 0 : Math.max(0, rate)} color="var(--accent)" label="อัตราการออม" />
-        </div>
-      </section>
+      <MoneyHero
+        title={`คงเหลือทั้งปี ${year + 543}`}
+        t={t}
+        prev={lt}
+        prevName="ปีก่อน"
+        note={active.length ? `เฉลี่ยเดือนละ ฿${formatBaht(Math.round(t.net / active.length))}` : undefined}
+      />
 
       {yearTx.length === 0 ? (
         <section className="card">

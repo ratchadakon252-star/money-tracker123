@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1f5c4a"/>
-  <rect x="136" y="112" width="240" height="288" rx="28" fill="#f5f3ee"/>
-  <rect x="176" y="172" width="160" height="20" rx="10" fill="#1f5c4a"/>
-  <rect x="176" y="232" width="120" height="20" rx="10" fill="#9aa59f"/>
-  <rect x="176" y="292" width="140" height="20" rx="10" fill="#9aa59f"/>
-  <circle cx="356" cy="372" r="64" fill="#d9a441"/>
-  <text x="356" y="396" font-family="Arial, sans-serif" font-size="68" font-weight="700" text-anchor="middle" fill="#1f5c4a">฿</text>
+  <rect width="512" height="512" rx="112" fill="#0F172A"/>
+  <g transform="translate(112 112) scale(12)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 18v-7"/>
+    <path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/>
+    <path d="M14 18v-7"/>
+    <path d="M18 18v-7"/>
+    <path d="M3 22h18"/>
+    <path d="M6 18v-7"/>
+  </g>
 </svg>

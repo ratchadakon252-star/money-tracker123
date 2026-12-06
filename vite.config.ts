@@ -16,14 +16,14 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'จดตังค์',
-        short_name: 'จดตังค์',
+        name: 'Money Tracker',
+        short_name: 'Money Tracker',
         description: 'จดรายรับรายจ่าย ใช้ได้ทั้งมือถือและคอม',
         lang: 'th',
         start_url: '/',
         display: 'standalone',
-        background_color: '#f5f3ee',
-        theme_color: '#f5f3ee',
+        background_color: '#f8fafc',
+        theme_color: '#0f172a',
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
