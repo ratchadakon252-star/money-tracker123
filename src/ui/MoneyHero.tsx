@@ -35,7 +35,7 @@ export function MoneyHero({
   };
 
   return (
-    <section className={`hero ${t.net < 0 ? 'hero-neg' : ''}`} aria-label={title}>
+    <section className={`hero ${t.net < 0 ? 'hero-neg' : ''}`} aria-label={title} data-tour="hero">
       <div className="hero-top">
         <span className="hero-label">{title}</span>
         <Baht value={t.net} className="hero-net" />

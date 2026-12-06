@@ -4,7 +4,7 @@ import { formatBaht } from '../lib/money';
 
 export function MonthSwitch({ month, onChange }: { month: string; onChange: (m: string) => void }) {
   return (
-    <div className="month-switch">
+    <div className="month-switch" data-tour="month-switch">
       <button type="button" className="icon-btn" onClick={() => onChange(addMonths(month, -1))} aria-label="เดือนก่อน">
         <Chevron dir="left" />
       </button>

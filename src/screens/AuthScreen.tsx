@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { authMessage, resetPassword, signInEmail, signInGoogle, signUpEmail } from '../lib/auth';
-import { Brand } from '../ui/Brand';
+import { ChartPie, PencilLine, Smartphone } from 'lucide-react';
+import { Brand, Mascot } from '../ui/Brand';
 
 type Mode = 'in' | 'up' | 'reset';
 
@@ -43,11 +44,56 @@ export function AuthScreen() {
   };
 
   return (
-    <main className="auth">
-      <div className="auth-card">
-        <Brand size="lg" />
-        <h1 className="q-title">เข้าสู่ระบบ</h1>
-        <p className="muted">จดรายรับรายจ่าย เปิดได้ทั้งมือถือและคอม ข้อมูลตรงกันทุกเครื่อง</p>
+    <main className="login">
+      <aside className="login-art" aria-hidden="true">
+        <img src="/mascot/hero.jpg" alt="" width={320} height={320} className="login-hero" />
+        <p className="login-art-title">จดง่าย เห็นชัด เก็บเงินได้จริง</p>
+        <ul className="login-art-list">
+          <li>
+            <PencilLine size={16} /> จดรายการในไม่กี่วินาที
+          </li>
+          <li>
+            <ChartPie size={16} /> กราฟบอกว่าเงินไปไหน
+          </li>
+          <li>
+            <Smartphone size={16} /> มือถือกับคอมข้อมูลตรงกัน
+          </li>
+        </ul>
+      </aside>
+
+      <div className="login-panel">
+      <div className="auth-card login-card">
+        <div className="login-head">
+          <Brand size="lg" />
+          <Mascot pose={mode === 'up' ? 'jump' : 'wave'} size={88} className="login-mascot" />
+        </div>
+
+        {mode !== 'reset' ? (
+          <div className="segmented" role="tablist" aria-label="เข้าระบบหรือสมัคร">
+            {(
+              [
+                ['in', 'เข้าระบบ'],
+                ['up', 'สมัครใหม่'],
+              ] as const
+            ).map(([m, label]) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={mode === m}
+                className={`seg ${mode === m ? 'seg-on' : ''}`}
+                onClick={() => switchTo(m)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div>
+            <h1 className="q-title">ตั้งรหัสผ่านใหม่</h1>
+            <p className="muted small">ใส่อีเมลที่ใช้สมัคร เราจะส่งลิงก์ไปให้</p>
+          </div>
+        )}
 
         {mode !== 'reset' && (
           <>
@@ -109,21 +155,20 @@ export function AuthScreen() {
         </form>
 
         <div className="auth-links">
-          {mode === 'in' ? (
-            <>
-              <button type="button" className="link" onClick={() => switchTo('up')}>
-                ยังไม่มีบัญชี? สมัคร
-              </button>
-              <button type="button" className="link" onClick={() => switchTo('reset')}>
-                ลืมรหัสผ่าน
-              </button>
-            </>
-          ) : (
+          {mode === 'in' && (
+            <button type="button" className="link" onClick={() => switchTo('reset')}>
+              ลืมรหัสผ่าน?
+            </button>
+          )}
+          {mode === 'reset' && (
             <button type="button" className="link" onClick={() => switchTo('in')}>
               กลับไปหน้าเข้าระบบ
             </button>
           )}
         </div>
+
+        <p className="muted small login-note">ข้อมูลของคุณเห็นได้แค่บัญชีคุณเท่านั้น</p>
+      </div>
       </div>
     </main>
   );

@@ -1,5 +1,5 @@
 {
-  "name": "Money Tracker",
+  "name": "จดตังค์",
   "description": "จดรายรับรายจ่าย ใช้ได้ทั้งมือถือและคอม ข้อมูลตรงกันทุกเครื่อง ใช้ตอนไม่มีเน็ตได้",
   "requestFramePermissions": []
 }

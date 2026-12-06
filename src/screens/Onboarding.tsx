@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { GOALS, OCCUPATIONS, OTHER, SKIP, saveProfile, type Answer, type Choice, type Profile } from '../lib/profile';
-import { Brand } from '../ui/Brand';
+import { Brand, Mascot } from '../ui/Brand';
 
 const STEPS: { title: string; sub: string; list: readonly Choice[]; key: 'occupation' | 'goal' }[] = [
   { key: 'occupation', title: 'ตอนนี้ทำงานอะไรอยู่', sub: 'ช่วยให้แอปแนะนำได้ตรงขึ้น', list: OCCUPATIONS },
@@ -51,9 +51,12 @@ export function Onboarding({ initial, onDone }: { initial?: Profile | null; onDo
           </span>
         </div>
 
-        <div>
-          <h1 className="q-title">{s.title}</h1>
-          <p className="muted small">{s.sub}</p>
+        <div className="q-head">
+          <Mascot pose={step === 0 ? 'thinking' : 'standing'} size={96} className="q-mascot" />
+          <div className="q-bubble">
+            <h1 className="q-title">{s.title}</h1>
+            <p className="muted small">{s.sub}</p>
+          </div>
         </div>
 
         <div className="choices" role="radiogroup" aria-label={s.title}>

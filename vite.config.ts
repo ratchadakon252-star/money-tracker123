@@ -14,23 +14,25 @@ export default defineConfig({
     VitePWA({
       // A new version waits until the user taps "อัปเดต", so an open form is never wiped.
       registerType: 'prompt',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon-180.png', 'icon-64.png'],
       manifest: {
-        name: 'Money Tracker',
-        short_name: 'Money Tracker',
+        name: 'จดตังค์',
+        short_name: 'จดตังค์',
         description: 'จดรายรับรายจ่าย ใช้ได้ทั้งมือถือและคอม',
         lang: 'th',
         start_url: '/',
         display: 'standalone',
         background_color: '#f8fafc',
-        theme_color: '#0f172a',
+        theme_color: '#071b4d',
         icons: [
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg}'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         // Keep the fonts on the device so the app looks the same offline.
         runtimeCaching: [

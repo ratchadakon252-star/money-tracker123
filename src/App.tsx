@@ -1,6 +1,17 @@
 import { useState } from 'react';
 import type { User } from 'firebase/auth';
-import { ChartColumnBig, ChartPie, LayoutDashboard, Plus, Settings, Target, type LucideIcon } from 'lucide-react';
+import {
+  ChartColumnBig,
+  ChartPie,
+  CircleHelp,
+  LayoutDashboard,
+  Plus,
+  Settings,
+  Target,
+  type LucideIcon,
+} from 'lucide-react';
+import { Welcome, welcomeSeen } from './screens/Welcome';
+import { Tour, tourDone } from './ui/Tour';
 import { InsightsScreen } from './screens/InsightsScreen';
 import { Onboarding } from './screens/Onboarding';
 import { loadProfile } from './lib/profile';
@@ -31,9 +42,12 @@ export function App() {
 function Gate() {
   const auth = useAuth();
   // First visit on this device: two quick questions, then sign-in.
+  // First visit on this device: welcome slides -> two questions -> sign-in.
+  const [welcomed, setWelcomed] = useState(welcomeSeen);
   const [asked, setAsked] = useState(() => loadProfile() !== null);
   if (auth.status === 'loading') return <div className="splash" aria-busy="true" />;
   if (auth.status === 'out') {
+    if (!welcomed) return <Welcome onDone={() => setWelcomed(true)} />;
     if (!asked) return <Onboarding onDone={() => setAsked(true)} />;
     return <AuthScreen />;
   }
@@ -66,8 +80,20 @@ function Shell({ user }: { user: User }) {
 
   const openAdd = () => setSheet({ editing: null });
 
+  // The how-to tour runs once after the first sign-in on this device; "?" replays it.
+  const [touring, setTouring] = useState(() => !tourDone());
+  const startTour = () => {
+    setSheet(null);
+    setTab('month');
+    setTouring(true);
+  };
+
   return (
     <div className="shell">
+      <button type="button" className="help-btn" onClick={startTour} aria-label="สอนใช้งาน" data-tour="help">
+        <CircleHelp size={20} aria-hidden="true" />
+      </button>
+      {touring && <Tour onClose={() => setTouring(false)} />}
       <nav className="nav" aria-label="เมนู">
         <div className="brand">
           <Brand />
@@ -78,13 +104,14 @@ function Shell({ user }: { user: User }) {
             type="button"
             className={`nav-btn ${tab === t.id ? 'nav-on' : ''}`}
             aria-current={tab === t.id ? 'page' : undefined}
+            data-tour={`nav-${t.id}`}
             onClick={() => setTab(t.id)}
           >
             <t.Icon size={21} strokeWidth={1.9} aria-hidden="true" />
             <span>{t.label}</span>
           </button>
         ))}
-        <button type="button" className="add-btn" onClick={openAdd}>
+        <button type="button" className="add-btn" onClick={openAdd} data-tour="add">
           <Plus size={22} strokeWidth={2.4} aria-hidden="true" />
           <span className="add-label">จดรายการ</span>
         </button>

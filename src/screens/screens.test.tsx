@@ -4,6 +4,9 @@ import type { Transaction } from '../types';
 import { answerLabel, GOALS, goalHint, OCCUPATIONS, OTHER, SKIP } from '../lib/profile';
 import { InsightsScreen } from './InsightsScreen';
 import { Onboarding } from './Onboarding';
+import { AuthScreen } from './AuthScreen';
+import { SLIDES, Welcome } from './Welcome';
+import { TOUR } from '../ui/Tour';
 import { MonthScreen } from './MonthScreen';
 import { YearScreen } from './YearScreen';
 
@@ -40,7 +43,25 @@ describe('welcome questions', () => {
     expect(html).toContain('ตอนนี้ทำงานอะไรอยู่');
     expect(html).toContain('อื่นๆ');
     expect(html).toContain('ไม่ระบุ');
-    expect(html).toContain('Money Tracker');
+    expect(html).toContain('จดตังค์');
+    expect(html).toContain('/mascot/thinking.png');
+  });
+  it('welcome slides list every feature and start on the first', () => {
+    const html = renderToString(<Welcome onDone={noop} />);
+    for (const s of SLIDES) expect(html).toContain(s.title);
+    expect(html).toContain('ยินดีต้อนรับสู่จดตังค์');
+    expect(html).toContain('ถัดไป');
+    expect(SLIDES.length).toBeGreaterThanOrEqual(4);
+  });
+  it('sign-in page has Google, email and the mascot', () => {
+    const html = renderToString(<AuthScreen />);
+    expect(html).toContain('เข้าด้วย Google');
+    expect(html).toContain('สมัครใหม่');
+    expect(html).toContain('/mascot/wave.png');
+  });
+  it('every tour step that points somewhere has a target name', () => {
+    const targets = TOUR.filter((s) => s.target).map((s) => s.target);
+    expect(targets).toEqual(['hero', 'month-switch', 'add', 'nav-insights', 'nav-budget', 'nav-year', 'nav-settings', 'help']);
   });
   it('labels answers', () => {
     expect(answerLabel({ id: 'freelance' }, OCCUPATIONS)).toBe('ฟรีแลนซ์');
