@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getRedirectResult, onAuthStateChanged, type User } from 'firebase/auth';
 import type { BudgetLimits, Transaction } from '../types';
 import { firebaseAuth } from '../lib/firebase';
-import { watchBudgets, watchYear } from '../lib/repo';
+import { watchBudgets, watchYears } from '../lib/repo';
 
 export type AuthState = { status: 'loading' } | { status: 'out' } | { status: 'in'; user: User };
 
@@ -24,12 +24,14 @@ export interface YearData {
   error: string | null;
 }
 
+/** This year and last year, so "vs last month" and 6-month trends work in January too. */
 export function useYear(uid: string, year: number): YearData {
   const [data, setData] = useState<YearData>({ items: [], pending: 0, loading: true, error: null });
   useEffect(() => {
     setData({ items: [], pending: 0, loading: true, error: null });
-    return watchYear(
+    return watchYears(
       uid,
+      year - 1,
       year,
       (s) => setData({ items: s.items, pending: s.pending, loading: false, error: null }),
       (e) => setData((d) => ({ ...d, loading: false, error: e.message })),
@@ -42,6 +44,19 @@ export function useBudgets(uid: string): BudgetLimits {
   const [limits, setLimits] = useState<BudgetLimits>({});
   useEffect(() => watchBudgets(uid, setLimits, () => undefined), [uid]);
   return limits;
+}
+
+export function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(
+    () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const on = () => setReduced(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return reduced;
 }
 
 export function useOnline(): boolean {

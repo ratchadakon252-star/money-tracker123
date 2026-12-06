@@ -51,17 +51,18 @@ export interface TxSnapshot {
   fromCache: boolean;
 }
 
-/** Live list of one year's entries. */
-export function watchYear(
+/** Live list of entries from Jan 1 of `fromYear` to Dec 31 of `toYear`. */
+export function watchYears(
   uid: string,
-  year: number,
+  fromYear: number,
+  toYear: number,
   onData: (s: TxSnapshot) => void,
   onError: (e: Error) => void,
 ): () => void {
   const q = query(
     txCol(uid),
-    where('date', '>=', `${year}-01-01`),
-    where('date', '<=', `${year}-12-31`),
+    where('date', '>=', `${fromYear}-01-01`),
+    where('date', '<=', `${toYear}-12-31`),
     orderBy('date', 'desc'),
   );
   return onSnapshot(

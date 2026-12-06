@@ -4,7 +4,10 @@ import { categoriesOf, categoryOf } from '../lib/categories';
 import { amountToInput, formatBaht, parseAmount } from '../lib/money';
 import { saveBudgets } from '../lib/repo';
 import { budgetRows, byCategory, inMonth } from '../lib/summary';
+import { daysInMonth, monthOf, todayKey, yearOf } from '../lib/dates';
 import { Bar, Baht, MonthSwitch } from '../ui/bits';
+import { CategoryIcon } from '../ui/CategoryIcon';
+import { Ring } from '../ui/charts';
 import { useToast } from '../ui/Toast';
 
 export function BudgetScreen({
@@ -48,6 +51,11 @@ export function BudgetScreen({
 
   const totalLimit = rows.reduce((s, r) => s + r.limit, 0);
   const totalSpent = rows.reduce((s, r) => s + r.spent, 0);
+  // Only for the running month: how much can still go out each day, today included.
+  const today = todayKey();
+  const daysLeft =
+    monthOf(today) === month ? daysInMonth(yearOf(month), Number(month.slice(5, 7))) - Number(today.slice(8, 10)) + 1 : 0;
+  const perDay = daysLeft > 0 ? Math.floor((totalLimit - totalSpent) / daysLeft) : null;
 
   return (
     <div className="screen">
@@ -63,13 +71,28 @@ export function BudgetScreen({
         </div>
       ) : (
         <>
-          <section className="summary budget-sum">
-            <div className="summary-main">
+          <section className="card budget-hero">
+            <Ring
+              ratio={totalLimit ? totalSpent / totalLimit : 0}
+              color="#3B82F6"
+              size={112}
+              stroke={11}
+              label={`ใช้งบไป ${Math.round((totalSpent / totalLimit) * 100)}%`}
+            >
+              <span className="ring-pct num">{Math.round((totalSpent / totalLimit) * 100)}%</span>
+            </Ring>
+            <div className="budget-hero-text">
               <span className="label">ใช้ไปแล้ว</span>
-              <Baht value={totalSpent} className="big" />
-              <span className="hint">
+              <Baht value={totalSpent} className="kpi-val" />
+              <span className="muted small">
                 จากงบ <Baht value={totalLimit} />
               </span>
+              {perDay !== null && totalLimit > totalSpent && (
+                <span className="chip chip-good">
+                  ใช้ได้อีกวันละ ฿{formatBaht(perDay)} ({daysLeft} วัน)
+                </span>
+              )}
+              {totalSpent > totalLimit && <span className="chip chip-bad">เกินงบรวม ฿{formatBaht(totalSpent - totalLimit)}</span>}
             </div>
           </section>
 
@@ -78,8 +101,12 @@ export function BudgetScreen({
               const c = categoryOf(r.category, 'expense');
               return (
                 <li key={r.category} className={`budget budget-${r.state}`}>
+                  <Ring ratio={r.ratio} color={c.color} size={56} stroke={6} label={`${c.name} ใช้ไป ${Math.round(r.ratio * 100)}%`}>
+                    <CategoryIcon id={r.category} type="expense" size={30} />
+                  </Ring>
+                  <div className="grow">
                   <div className="cat-line">
-                    <span>{c.name}</span>
+                    <span className="strong">{c.name}</span>
                     <span className="num">
                       <Baht value={r.spent} /> <span className="muted">/ {formatBaht(r.limit)}</span>
                     </span>
@@ -95,7 +122,9 @@ export function BudgetScreen({
                         เกินไป <Baht value={-r.left} />
                       </>
                     )}
+                    <span className="muted"> · {Math.round(r.ratio * 100)}%</span>
                   </p>
+                  </div>
                 </li>
               );
             })}

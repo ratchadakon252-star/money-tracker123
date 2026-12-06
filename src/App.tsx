@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { User } from 'firebase/auth';
+import { ChartColumnBig, ChartPie, LayoutDashboard, Plus, Settings, Target, type LucideIcon } from 'lucide-react';
+import { InsightsScreen } from './screens/InsightsScreen';
 import type { Transaction } from './types';
 import { firebaseReady } from './lib/firebase';
 import { monthOf, todayKey, yearOf } from './lib/dates';
@@ -31,13 +33,14 @@ function Gate() {
   return <Shell key={auth.user.uid} user={auth.user} />;
 }
 
-type Tab = 'month' | 'budget' | 'year' | 'settings';
+type Tab = 'month' | 'insights' | 'budget' | 'year' | 'settings';
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'month', label: 'รายการ', icon: 'M4 6h16M4 12h16M4 18h10' },
-  { id: 'budget', label: 'งบ', icon: 'M12 3a9 9 0 109 9h-9z M14 3.5A8 8 0 0120.5 10H14z' },
-  { id: 'year', label: 'ทั้งปี', icon: 'M5 20V10M10 20V4M15 20v-8M20 20v-5' },
-  { id: 'settings', label: 'ตั้งค่า', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6z M4 12h2M18 12h2M12 4v2M12 18v2' },
+const TABS: { id: Tab; label: string; Icon: LucideIcon }[] = [
+  { id: 'month', label: 'ภาพรวม', Icon: LayoutDashboard },
+  { id: 'insights', label: 'สถิติ', Icon: ChartPie },
+  { id: 'budget', label: 'งบ', Icon: Target },
+  { id: 'year', label: 'ทั้งปี', Icon: ChartColumnBig },
+  { id: 'settings', label: 'ตั้งค่า', Icon: Settings },
 ];
 
 function Shell({ user }: { user: User }) {
@@ -70,17 +73,13 @@ function Shell({ user }: { user: User }) {
             aria-current={tab === t.id ? 'page' : undefined}
             onClick={() => setTab(t.id)}
           >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path d={t.icon} stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <t.Icon size={21} strokeWidth={1.9} aria-hidden="true" />
             <span>{t.label}</span>
           </button>
         ))}
         <button type="button" className="add-btn" onClick={openAdd}>
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-          </svg>
-          <span className="add-label">จด</span>
+          <Plus size={22} strokeWidth={2.4} aria-hidden="true" />
+          <span className="add-label">จดรายการ</span>
         </button>
       </nav>
 
@@ -105,8 +104,10 @@ function Shell({ user }: { user: User }) {
             limits={limits}
             onAdd={openAdd}
             onEdit={(tx) => setSheet({ editing: tx })}
+            onBudgets={() => setTab('budget')}
           />
         )}
+        {tab === 'insights' && <InsightsScreen month={month} onMonth={setMonth} items={data.items} />}
         {tab === 'budget' && (
           <BudgetScreen uid={user.uid} month={month} onMonth={setMonth} items={data.items} limits={limits} />
         )}

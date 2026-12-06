@@ -4,6 +4,7 @@ import { categoriesOf, isCategoryFor } from '../lib/categories';
 import { amountToInput, parseAmount } from '../lib/money';
 import { addTx, removeTx, restoreTx, updateTx } from '../lib/repo';
 import { MAX_NOTE, validateTx } from '../lib/validate';
+import { CategoryIcon } from './CategoryIcon';
 import { useToast } from './Toast';
 
 const lastKey = (type: TxType) => `mt.lastCategory.${type}`;
@@ -137,7 +138,7 @@ export function TxForm({
                 setError(null);
               }}
             >
-              <span className="dot" aria-hidden="true" />
+              <CategoryIcon id={c.id} type={type} size={26} />
               {c.name}
             </button>
           ))}

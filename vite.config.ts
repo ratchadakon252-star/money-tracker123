@@ -32,6 +32,18 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg}'],
         navigateFallback: '/index.html',
+        // Keep the fonts on the device so the app looks the same offline.
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'google-fonts',
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],
@@ -57,6 +69,7 @@ export default defineConfig({
         manualChunks: (id) => {
           if (/node_modules\/(@firebase\/ai|firebase\/ai)\//.test(id)) return undefined;
           if (/node_modules\/(@firebase|firebase)\//.test(id)) return 'firebase';
+          if (/node_modules\/(recharts|d3-|victory-vendor|@reduxjs|immer|reselect|decimal\.js)/.test(id)) return 'charts';
           return undefined;
         },
       },

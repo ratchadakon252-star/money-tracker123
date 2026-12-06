@@ -6,6 +6,7 @@ import { importCsv, toCsv, type ImportResult } from '../lib/csv';
 import { monthLabel, todayKey } from '../lib/dates';
 import { allTx, importRows, wipeUser } from '../lib/repo';
 import { monthSummaryText } from '../lib/share';
+import { applyTheme, loadTheme, type Theme } from '../lib/theme';
 import { byCategory, inMonth, totals } from '../lib/summary';
 import { useOnline } from '../ui/hooks';
 import { useToast } from '../ui/Toast';
@@ -14,6 +15,7 @@ export function SettingsScreen({ user, month, items }: { user: User; month: stri
   const toast = useToast();
   const online = useOnline();
   const monthTx = useMemo(() => inMonth(items, month), [items, month]);
+  const [theme, setTheme] = useState<Theme>(loadTheme);
 
   const share = async () => {
     const text = monthSummaryText(month, totals(monthTx), byCategory(monthTx, 'expense'));
@@ -58,6 +60,36 @@ export function SettingsScreen({ user, month, items }: { user: User; month: stri
           <div>
             <p className="strong">{user.displayName || 'ไม่มีชื่อ'}</p>
             <p className="muted small">{user.email}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="group">
+        <h2 className="section-title">หน้าตา</h2>
+        <div className="item item-block">
+          <span>ธีม</span>
+          <div className="segmented three" role="radiogroup" aria-label="ธีม">
+            {(
+              [
+                ['auto', 'ตามเครื่อง'],
+                ['light', 'สว่าง'],
+                ['dark', 'มืด'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={theme === id}
+                className={`seg ${theme === id ? 'seg-on' : ''}`}
+                onClick={() => {
+                  setTheme(id);
+                  applyTheme(id);
+                }}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
       </section>

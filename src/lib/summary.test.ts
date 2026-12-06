@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import type { Transaction } from '../types';
-import { budgetRows, byCategory, groupByDay, inMonth, savingsRate, totals, yearByMonth } from './summary';
+import {
+  avgPerDay,
+  biggestExpense,
+  budgetRows,
+  byCategory,
+  change,
+  dailySeries,
+  groupByDay,
+  inMonth,
+  monthSeries,
+  savingsRate,
+  totals,
+  weekdaySpend,
+  yearByMonth,
+} from './summary';
 
 let n = 0;
 const tx = (p: Partial<Transaction>): Transaction => ({
@@ -71,6 +85,60 @@ describe('budgetRows', () => {
     expect(by.health?.state).toBe('ok');
     expect(by.fun).toBeUndefined();
     expect(rows[0]?.category).toBe('transport');
+  });
+});
+
+describe('dailySeries', () => {
+  it('has one point per day and a running balance', () => {
+    const pts = dailySeries(inMonth(data, '2026-12'), '2026-12');
+    expect(pts).toHaveLength(31);
+    expect(pts[0]).toMatchObject({ day: 1, income: 3000000, expense: 15000, balance: 2985000 });
+    expect(pts[1]?.balance).toBe(2985000);
+    expect(pts[2]?.expense).toBe(45000);
+    expect(pts[30]?.balance).toBe(2940000);
+  });
+  it('knows February length', () => {
+    expect(dailySeries([], '2028-02')).toHaveLength(29);
+    expect(dailySeries([], '2026-02')).toHaveLength(28);
+  });
+});
+
+describe('monthSeries', () => {
+  it('goes back across a year and adds up savings', () => {
+    const rows = monthSeries(data, '2027-01', 3);
+    expect(rows.map((r) => r.month)).toEqual(['2026-11', '2026-12', '2027-01']);
+    expect(rows[0]?.saved).toBe(-99900);
+    expect(rows[1]?.saved).toBe(-99900 + 2940000);
+    expect(rows[2]?.net).toBe(0);
+  });
+});
+
+describe('weekdaySpend', () => {
+  it('starts on Monday and counts days with spending', () => {
+    // 2026-12-01 is a Tuesday, 2026-12-03 a Thursday.
+    const w = weekdaySpend(inMonth(data, '2026-12'));
+    expect(w.map((x) => x.dow)).toEqual([1, 2, 3, 4, 5, 6, 0]);
+    expect(w[1]).toEqual({ dow: 2, total: 15000, days: 1 });
+    expect(w[3]).toEqual({ dow: 4, total: 45000, days: 1 });
+    expect(w[0]?.total).toBe(0);
+  });
+});
+
+describe('change, biggestExpense, avgPerDay', () => {
+  it('change is null with nothing before', () => {
+    expect(change(100, 0)).toBeNull();
+    expect(change(150, 100)).toBeCloseTo(0.5);
+    expect(change(50, 100)).toBeCloseTo(-0.5);
+  });
+  it('finds the biggest expense, never income', () => {
+    expect(biggestExpense(inMonth(data, '2026-12'))?.amount).toBe(40000);
+    expect(biggestExpense([])).toBeNull();
+  });
+  it('averages by days so far, whole month, or not yet', () => {
+    const month = inMonth(data, '2026-12');
+    expect(avgPerDay(month, '2026-12', '2026-12-05')).toBe(12000);
+    expect(avgPerDay(month, '2026-12', '2027-01-10')).toBe(Math.round(60000 / 31));
+    expect(avgPerDay(month, '2026-12', '2026-11-20')).toBeNull();
   });
 });
 
