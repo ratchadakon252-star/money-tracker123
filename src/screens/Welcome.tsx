@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { Brand, Mascot, type MascotPose } from '../ui/Brand';
+import { Brand } from '../ui/Brand';
+import { Scene, type SceneId } from '../ui/Scenes';
 
 const KEY = 'mt.welcome.v1';
 
@@ -21,7 +22,7 @@ function markSeen() {
 }
 
 interface Slide {
-  pose: MascotPose | 'hero';
+  scene: SceneId;
   title: string;
   text: string;
   points?: string[];
@@ -29,36 +30,36 @@ interface Slide {
 
 export const SLIDES: Slide[] = [
   {
-    pose: 'hero',
+    scene: 'hello',
     title: 'ยินดีต้อนรับสู่จดตังค์',
     text: 'สวัสดีค่ะ น้องฝนเอง จะมาช่วยดูแลเงินในกระเป๋าให้นะ',
   },
   {
-    pose: 'wave',
+    scene: 'add',
     title: 'จดเงินได้ในไม่กี่วินาที',
     text: 'กดปุ่ม + ใส่ยอด เลือกหมวด แค่นั้นก็จดเสร็จ',
     points: ['แยกรายรับ รายจ่าย', 'มีหมวดพร้อมไอคอน', 'ใส่โน้ตได้'],
   },
   {
-    pose: 'thinking',
+    scene: 'charts',
     title: 'รู้ว่าเงินไปไหน',
     text: 'มีกราฟวงกลม กราฟรายวัน และกราฟเงินเก็บโตขึ้น',
     points: ['เทียบกับเดือนก่อน', 'ดูว่าวันไหนจ่ายเยอะ', 'สรุปทั้งปีเป็นตาราง'],
   },
   {
-    pose: 'standing',
+    scene: 'budget',
     title: 'ตั้งงบ ไม่ให้เงินบานปลาย',
     text: 'ตั้งว่าแต่ละหมวดใช้ได้เท่าไร แอปจะบอกเมื่อใกล้เกิน',
     points: ['วงแหวนบอกว่าใช้ไปเท่าไร', 'บอกว่าใช้ได้อีกวันละเท่าไร'],
   },
   {
-    pose: 'sitting',
+    scene: 'devices',
     title: 'ใช้ได้ทุกเครื่อง',
     text: 'มือถือกับคอมเห็นข้อมูลเดียวกัน ไม่มีเน็ตก็ยังจดได้',
     points: ['ข้อมูลเป็นของคุณคนเดียว', 'ส่งออกเป็น Excel ได้'],
   },
   {
-    pose: 'sparkle',
+    scene: 'ready',
     title: 'พร้อมแล้ว ไปเริ่มกันเลย',
     text: 'ตอบคำถามสั้นๆ 2 ข้อ แล้วเข้าระบบ ก็ใช้ได้เลย',
   },
@@ -120,13 +121,8 @@ export function Welcome({ onDone }: { onDone: () => void }) {
             aria-label={`${n + 1} จาก ${SLIDES.length}`}
             aria-hidden={n !== i}
           >
-            <div className={`welcome-art ${s.pose === 'hero' ? 'welcome-art-hero' : ''}`}>
-              {s.pose === 'hero' ? (
-                <img src="/mascot/hero.jpg" alt="" width={240} height={240} className="welcome-hero-img" />
-              ) : (
-                <Mascot pose={s.pose} size={230} />
-              )}
-            </div>
+            {/* Only the slide on screen and its neighbours play, so motion restarts when you arrive. */}
+            <div className="welcome-art">{Math.abs(n - i) <= 1 && <Scene id={s.scene} key={n === i ? 'on' : 'near'} />}</div>
             <div className="welcome-copy">
               <h1>{s.title}</h1>
               <p>{s.text}</p>

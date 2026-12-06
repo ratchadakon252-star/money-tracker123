@@ -7,6 +7,7 @@ import { Onboarding } from './Onboarding';
 import { AuthScreen } from './AuthScreen';
 import { SLIDES, Welcome } from './Welcome';
 import { TOUR } from '../ui/Tour';
+import { Scene } from '../ui/Scenes';
 import { MonthScreen } from './MonthScreen';
 import { YearScreen } from './YearScreen';
 
@@ -58,6 +59,28 @@ describe('welcome questions', () => {
     expect(html).toContain('เข้าด้วย Google');
     expect(html).toContain('สมัครใหม่');
     expect(html).toContain('/mascot/wave.png');
+  });
+  it('every welcome slide has a scene with น้องฝน in it', () => {
+    const poses: Record<string, string> = {
+      hello: 'hero.jpg',
+      add: 'wave.png',
+      charts: 'thinking.png',
+      budget: 'standing.png',
+      devices: 'sitting.png',
+      ready: 'jump.png',
+    };
+    for (const s of SLIDES) {
+      const html = renderToString(<Scene id={s.scene} />);
+      expect(html).toContain(`/mascot/${poses[s.scene]}`);
+      expect(html).toContain('aria-hidden="true"');
+    }
+  });
+  it('every tour step has a pose, an action and a prop', () => {
+    for (const s of TOUR) {
+      expect(s.pose).toBeTruthy();
+      expect(['wave', 'point', 'peek', 'hop', 'rest']).toContain(s.act);
+      expect(s.Prop).toBeTruthy();
+    }
   });
   it('every tour step that points somewhere has a target name', () => {
     const targets = TOUR.filter((s) => s.target).map((s) => s.target);
