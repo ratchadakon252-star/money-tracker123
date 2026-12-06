@@ -88,8 +88,17 @@ function Gate() {
   if (auth.status === 'loading') return <Splash />;
   if (auth.status === 'out') {
     if (!welcomed) return <Welcome onDone={() => setWelcomed(true)} />;
-    if (!asked) return <Onboarding onDone={() => setAsked(true)} />;
-    return <AuthScreen onIntro={() => setWelcomed(false)} />;
+    // Old answers are picked already, so replaying is quick; they can be changed.
+    if (!asked) return <Onboarding initial={loadProfile()} onDone={() => setAsked(true)} />;
+    // Replaying the intro runs the whole start again: slides, then the questions.
+    return (
+      <AuthScreen
+        onIntro={() => {
+          setWelcomed(false);
+          setAsked(false);
+        }}
+      />
+    );
   }
   // key: a different account starts from a clean state.
   return <Shell key={auth.user.uid} user={auth.user} />;
