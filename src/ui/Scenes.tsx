@@ -2,225 +2,177 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Mascot, type MascotPose } from './Brand';
 
 /*
- * Little stages where น้องฝน does something with the app's own parts.
- * Poses come from the six drawings; each scene turns, tilts, flips and moves
- * her so she leans into what she is doing. Everything is decoration: the slide
- * text carries the meaning, so the whole scene is aria-hidden.
+ * Each welcome slide is one tidy picture card:
+ * น้องฝน stands on the left, one small piece of the real app sits on the right.
+ * Nothing overlaps, every card has the same size and the same frame.
+ * Decoration only: the slide text carries the meaning (aria-hidden).
  */
 
 export type SceneId = 'hello' | 'add' | 'charts' | 'budget' | 'devices' | 'ready';
 
-function Fon({
-  pose,
-  size,
-  style,
-  className,
-}: {
-  pose: MascotPose;
-  size: number;
-  style?: CSSProperties;
-  className?: string;
-}) {
+function Panel({ tone, pose, children }: { tone: string; pose: MascotPose; children: ReactNode }) {
   return (
-    <span className={`fon ${className ?? ''}`} style={{ width: size, ...style }}>
-      <Mascot pose={pose} size={size} />
-    </span>
-  );
-}
-
-function Coin({ style, className }: { style?: CSSProperties; className?: string }) {
-  return (
-    <span className={`coin ${className ?? ''}`} style={style}>
-      ฿
-    </span>
-  );
-}
-
-function Stage({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={`stage ${className ?? ''}`} aria-hidden="true">
-      {children}
+    <div className={`sn sn-${tone}`} aria-hidden="true">
+      <div className="sn-fon">
+        <Mascot pose={pose} size={150} />
+      </div>
+      <div className="sn-prop">{children}</div>
     </div>
   );
 }
 
-/** Waves hello from the cover art while coins float up around her. */
 function Hello() {
   return (
-    <Stage className="stage-hello">
-      <img src="/mascot/hero.jpg" alt="" className="sc-hero" width={220} height={220} />
-      <Coin className="float" style={{ left: 18, top: 40, animationDelay: '0s' }} />
-      <Coin className="float" style={{ right: 14, top: 70, animationDelay: '.8s' }} />
-      <Coin className="float sm" style={{ left: 40, bottom: 34, animationDelay: '1.5s' }} />
-      <span className="spark" style={{ right: 40, top: 22 }} />
-      <span className="spark" style={{ left: 64, top: 12, animationDelay: '.6s' }} />
-    </Stage>
+    <div className="sn sn-cover" aria-hidden="true">
+      <img src="/mascot/hero.jpg" alt="" width={300} height={300} />
+    </div>
   );
 }
 
-/** Leans over a phone and taps "+", the new entry slides into the list. */
 function Add() {
+  const rows = [
+    { c: '#EA580C', n: 'อาหาร', v: '-45', k: 'exp' },
+    { c: '#2563EB', n: 'เดินทาง', v: '-30', k: 'exp' },
+    { c: '#1D4ED8', n: 'เงินเดือน', v: '+15,000', k: 'inc' },
+  ];
   return (
-    <Stage className="stage-add">
-      <div className="sc-phone">
-        <div className="sc-phone-bar">วันนี้</div>
-        <div className="sc-row in1">
-          <i style={{ background: '#EA580C' }} />
-          <span>อาหาร</span>
-          <b className="exp">-45</b>
-        </div>
-        <div className="sc-row in2">
-          <i style={{ background: '#2563EB' }} />
-          <span>เดินทาง</span>
-          <b className="exp">-30</b>
-        </div>
-        <div className="sc-row in3 sc-row-new">
-          <i style={{ background: '#1D4ED8' }} />
-          <span>เงินเดือน</span>
-          <b className="inc">+15,000</b>
-        </div>
-        <span className="sc-fab">+</span>
-        <span className="sc-tap" />
+    <Panel tone="blue" pose="wave">
+      <div className="mock">
+        <p className="mock-head">วันนี้</p>
+        {rows.map((r, i) => (
+          <div key={r.n} className="mock-row" style={{ animationDelay: `${0.15 + i * 0.25}s` }}>
+            <i style={{ background: r.c }} />
+            <span>{r.n}</span>
+            <b className={r.k}>{r.v}</b>
+          </div>
+        ))}
+        <span className="mock-fab">+</span>
       </div>
-      {/* Mirrored so she faces the phone, tilted forward as if reaching for the button. */}
-      <Fon pose="wave" size={150} className="lean" style={{ left: -6, bottom: -4, transform: 'scaleX(-1) rotate(-6deg)' }} />
-    </Stage>
+    </Panel>
   );
 }
 
-/** Puzzles over where the money went while the donut draws itself. */
 function Charts() {
-  const r = 46;
+  const r = 40;
   const c = 2 * Math.PI * r;
   const parts = [
-    { v: 0.42, color: '#EA580C' },
-    { v: 0.26, color: '#2563EB' },
-    { v: 0.18, color: '#DB2777' },
-    { v: 0.14, color: '#7C3AED' },
+    { v: 0.45, color: '#EA580C', n: 'อาหาร' },
+    { v: 0.3, color: '#2563EB', n: 'เดินทาง' },
+    { v: 0.25, color: '#DB2777', n: 'ซื้อของ' },
   ];
   let acc = 0;
   return (
-    <Stage className="stage-charts">
-      <svg className="sc-donut" viewBox="0 0 120 120" width={150} height={150}>
-        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line)" strokeWidth="16" />
-        {parts.map((p, i) => {
-          const seg = (
-            <circle
-              key={i}
-              className="sc-seg"
-              cx="60"
-              cy="60"
-              r={r}
-              fill="none"
-              stroke={p.color}
-              strokeWidth="16"
-              strokeDasharray={`${p.v * c - 2} ${c}`}
-              strokeDashoffset={-acc * c}
-              transform="rotate(-90 60 60)"
-              style={{ animationDelay: `${i * 0.25}s` }}
-            />
-          );
-          acc += p.v;
-          return seg;
-        })}
-      </svg>
-      <div className="sc-bars">
-        {[40, 70, 52, 88].map((h, i) => (
-          <span key={i} style={{ height: `${h}%`, animationDelay: `${0.6 + i * 0.15}s` }} />
-        ))}
+    <Panel tone="violet" pose="thinking">
+      <div className="mock mock-center">
+        <svg viewBox="0 0 100 100" width={96} height={96}>
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--line)" strokeWidth="14" />
+          {parts.map((p, i) => {
+            const el = (
+              <circle
+                key={i}
+                className="sn-seg"
+                cx="50"
+                cy="50"
+                r={r}
+                fill="none"
+                stroke={p.color}
+                strokeWidth="14"
+                strokeDasharray={`${p.v * c - 1.5} ${c}`}
+                strokeDashoffset={-acc * c}
+                transform="rotate(-90 50 50)"
+                style={{ animationDelay: `${i * 0.2}s` }}
+              />
+            );
+            acc += p.v;
+            return el;
+          })}
+        </svg>
+        <ul className="mock-legend">
+          {parts.map((p) => (
+            <li key={p.n}>
+              <i style={{ background: p.color }} />
+              {p.n}
+              <b>{Math.round(p.v * 100)}%</b>
+            </li>
+          ))}
+        </ul>
       </div>
-      <span className="sc-think">เงินไปไหนนะ?</span>
-      <Fon pose="thinking" size={140} className="sway" style={{ right: -8, bottom: -6, transform: 'rotate(4deg)' }} />
-    </Stage>
+    </Panel>
   );
 }
 
-/** Drops a coin into the budget ring and checks how much is left. */
 function Budget() {
-  const r = 50;
+  const r = 38;
   const c = 2 * Math.PI * r;
   return (
-    <Stage className="stage-budget">
-      <div className="sc-ringbox">
-        <svg viewBox="0 0 120 120" width={150} height={150}>
-          <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line)" strokeWidth="12" />
-          <circle
-            className="sc-ringfill"
-            cx="60"
-            cy="60"
-            r={r}
-            fill="none"
-            stroke="#3B82F6"
-            strokeWidth="12"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={c * 0.28}
-            transform="rotate(-90 60 60)"
-            style={{ '--c': c } as CSSProperties}
-          />
-        </svg>
-        <span className="sc-ringpct">72%</span>
+    <Panel tone="green" pose="standing">
+      <div className="mock mock-center">
+        <div className="sn-ring">
+          <svg viewBox="0 0 100 100" width={96} height={96}>
+            <circle cx="50" cy="50" r={r} fill="none" stroke="var(--line)" strokeWidth="11" />
+            <circle
+              className="sn-ringfill"
+              cx="50"
+              cy="50"
+              r={r}
+              fill="none"
+              stroke="#10B981"
+              strokeWidth="11"
+              strokeLinecap="round"
+              strokeDasharray={c}
+              strokeDashoffset={c * 0.28}
+              transform="rotate(-90 50 50)"
+              style={{ '--c': c } as CSSProperties}
+            />
+          </svg>
+          <span>72%</span>
+        </div>
+        <p className="mock-note">ใช้ได้อีกวันละ</p>
+        <p className="mock-big">฿350</p>
       </div>
-      <span className="sc-chip">ใช้ได้อีกวันละ ฿350</span>
-      <Coin className="drop" style={{ left: 150, top: 0 }} />
-      <Fon pose="standing" size={140} className="hop" style={{ left: -10, bottom: -6, transform: 'rotate(-3deg)' }} />
-    </Stage>
+    </Panel>
   );
 }
 
-/** Sits on the laptop, the phone beside her shows the same numbers. */
 function Devices() {
   return (
-    <Stage className="stage-devices">
-      <div className="sc-laptop">
-        <div className="sc-screen">
-          <span className="sc-mini-hero">฿12,450</span>
-          <div className="sc-mini-bars">
-            {[30, 55, 40, 70, 50].map((h, i) => (
+    <Panel tone="amber" pose="sitting">
+      <div className="sn-devices">
+        <div className="sn-laptop">
+          <div className="sn-screen">
+            <b>฿12,450</b>
+            <div className="sn-bars">
+              {[35, 60, 45, 80, 55].map((h, i) => (
+                <i key={i} style={{ height: `${h}%` }} />
+              ))}
+            </div>
+          </div>
+          <div className="sn-base" />
+        </div>
+        <div className="sn-phone">
+          <b>฿12,450</b>
+          <div className="sn-bars">
+            {[35, 60, 45, 80, 55].map((h, i) => (
               <i key={i} style={{ height: `${h}%` }} />
             ))}
           </div>
         </div>
-        <div className="sc-base" />
       </div>
-      <div className="sc-phone sc-phone-sm">
-        <span className="sc-mini-hero">฿12,450</span>
-        <div className="sc-mini-bars">
-          {[30, 55, 40, 70, 50].map((h, i) => (
-            <i key={i} style={{ height: `${h}%` }} />
-          ))}
-        </div>
-      </div>
-      <span className="sc-sync">⟳</span>
-      {/* Sitting pose perched on the laptop lid. */}
-      <Fon pose="sitting" size={118} style={{ left: 54, top: -38 }} />
-    </Stage>
+    </Panel>
   );
 }
 
-/** Jumps for joy in a burst of coins and confetti. */
 function Ready() {
-  const bits = [
-    { x: -90, y: -70, c: '#F59E0B' },
-    { x: 80, y: -80, c: '#3B82F6' },
-    { x: -110, y: 10, c: '#10B981' },
-    { x: 105, y: 0, c: '#EC4899' },
-    { x: -60, y: -110, c: '#6366F1' },
-    { x: 50, y: -115, c: '#F59E0B' },
-  ];
+  const bits = ['#F59E0B', '#3B82F6', '#10B981', '#EC4899', '#6366F1', '#F59E0B'];
   return (
-    <Stage className="stage-ready">
-      {bits.map((b, i) => (
-        <span
-          key={i}
-          className="confetti"
-          style={{ background: b.c, '--x': `${b.x}px`, '--y': `${b.y}px`, animationDelay: `${i * 0.08}s` } as CSSProperties}
-        />
+    <div className="sn sn-blue sn-solo" aria-hidden="true">
+      {bits.map((color, i) => (
+        <span key={i} className="sn-confetti" style={{ background: color, left: `${12 + i * 15}%`, animationDelay: `${i * 0.18}s` }} />
       ))}
-      <Coin className="burst" style={{ '--x': '-70px', '--y': '-40px' } as CSSProperties} />
-      <Coin className="burst sm" style={{ '--x': '75px', '--y': '-50px', animationDelay: '.15s' } as CSSProperties} />
-      <Fon pose="jump" size={200} className="jumping" style={{ left: '50%', bottom: 0, marginLeft: -100 }} />
-    </Stage>
+      <div className="sn-fon sn-fon-solo">
+        <Mascot pose="jump" size={190} />
+      </div>
+    </div>
   );
 }
 

@@ -2143,33 +2143,6 @@ img.brand-tile {
   flex: none;
 }
 
-/* Soft round stage behind น้องฝน. */
-.welcome-art::before {
-  content: '';
-  position: absolute;
-  inset: 18px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 20%, var(--card)) 0%, var(--soft) 70%);
-}
-
-.welcome-art .mascot {
-  position: relative;
-  width: 230px;
-  animation: bob 3.2s ease-in-out infinite;
-}
-
-.welcome-art-hero::before {
-  display: none;
-}
-
-.welcome-hero-img {
-  width: 240px;
-  height: 240px;
-  border-radius: 48px;
-  box-shadow: 0 18px 40px rgb(7 27 77 / 0.35);
-  object-fit: cover;
-}
-
 @keyframes bob {
   50% {
     transform: translateY(-6px);
@@ -2523,528 +2496,6 @@ img.brand-tile {
   }
 }
 
-/* ======================================================================
-   v2.4: scenes with น้องฝน (welcome) and a tour buddy that acts
-   ====================================================================== */
-
-.welcome-art {
-  width: 300px;
-  height: 270px;
-}
-
-.welcome-art::before {
-  inset: 26px 10px 0;
-}
-
-.stage {
-  position: relative;
-  width: 280px;
-  height: 250px;
-}
-
-.fon {
-  position: absolute;
-  display: block;
-  transform-origin: 50% 100%;
-}
-
-.fon .mascot {
-  width: 100%;
-  height: auto;
-  animation: none;
-}
-
-.coin {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 70%);
-  border: 2px solid #b45309;
-  color: #92400e;
-  font: 700 15px/1 var(--font-mono);
-  box-shadow: 0 4px 10px rgb(180 83 9 / 0.35);
-}
-
-.coin.sm {
-  width: 24px;
-  height: 24px;
-  font-size: 11px;
-}
-
-.spark {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  background: #fbbf24;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  animation: twinkle 1.6s ease-in-out infinite;
-}
-
-@keyframes twinkle {
-  50% {
-    transform: scale(0.5) rotate(30deg);
-    opacity: 0.5;
-  }
-}
-
-.float {
-  animation: float-up 3s ease-in-out infinite;
-}
-
-@keyframes float-up {
-  50% {
-    transform: translateY(-14px) rotate(12deg);
-  }
-}
-
-/* hello */
-.sc-hero {
-  position: absolute;
-  left: 30px;
-  top: 12px;
-  width: 220px;
-  height: 220px;
-  border-radius: 44px;
-  object-fit: cover;
-  box-shadow: 0 18px 40px rgb(7 27 77 / 0.35);
-  animation: bob 3.4s ease-in-out infinite;
-}
-
-/* add */
-.sc-phone {
-  position: absolute;
-  right: 12px;
-  top: 4px;
-  width: 150px;
-  height: 236px;
-  padding: 10px 8px;
-  border-radius: 22px;
-  background: var(--card);
-  border: 3px solid var(--ink);
-  box-shadow: 0 14px 30px rgb(15 23 42 / 0.18);
-  overflow: hidden;
-}
-
-.sc-phone-bar {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--ink-2);
-  margin: 2px 4px 8px;
-}
-
-.sc-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 6px;
-  margin-bottom: 6px;
-  border-radius: 9px;
-  background: var(--soft);
-  font-size: 0.68rem;
-  opacity: 0;
-  animation: row-in 0.4s ease-out forwards;
-}
-
-.sc-row i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.sc-row span {
-  flex: 1;
-}
-
-.sc-row b {
-  font-family: var(--font-mono);
-  font-weight: 600;
-}
-
-.in1 {
-  animation-delay: 0.2s;
-}
-.in2 {
-  animation-delay: 0.45s;
-}
-.in3 {
-  animation-delay: 1.5s;
-}
-
-.sc-row-new {
-  outline: 2px solid color-mix(in srgb, var(--inc) 50%, transparent);
-}
-
-@keyframes row-in {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.sc-fab {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  font: 700 24px/1 var(--font);
-  animation: press 2.4s ease-in-out 0.9s infinite;
-}
-
-.sc-tap {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 2px solid var(--accent);
-  opacity: 0;
-  animation: ripple 2.4s ease-out 1s infinite;
-}
-
-@keyframes press {
-  0%,
-  30%,
-  100% {
-    transform: scale(1);
-  }
-  15% {
-    transform: scale(0.85);
-  }
-}
-
-@keyframes ripple {
-  0% {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  40%,
-  100% {
-    opacity: 0;
-    transform: scale(2);
-  }
-}
-
-.fon.lean .mascot {
-  animation: lean 2.4s ease-in-out 0.9s infinite;
-  transform-origin: 50% 100%;
-}
-
-@keyframes lean {
-  0%,
-  30%,
-  100% {
-    transform: rotate(0);
-  }
-  15% {
-    transform: rotate(-7deg) translateX(6px);
-  }
-}
-
-/* charts */
-.sc-donut {
-  position: absolute;
-  left: 6px;
-  top: 0;
-}
-
-.sc-seg {
-  animation: seg-in 0.7s ease-out both;
-}
-
-@keyframes seg-in {
-  from {
-    opacity: 0;
-  }
-}
-
-.sc-bars {
-  position: absolute;
-  left: 20px;
-  bottom: 8px;
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  width: 110px;
-  height: 70px;
-  padding: 6px;
-  border-radius: 10px;
-  background: var(--card);
-  border: 1px solid var(--line);
-}
-
-.sc-bars span {
-  flex: 1;
-  border-radius: 3px 3px 0 0;
-  background: #3b82f6;
-  transform-origin: 50% 100%;
-  animation: grow 0.6s ease-out both;
-}
-
-@keyframes grow {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-.sc-think {
-  position: absolute;
-  right: 18px;
-  top: 6px;
-  padding: 6px 10px;
-  border-radius: 14px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  font-size: 0.75rem;
-  font-weight: 600;
-  animation: bob 2.6s ease-in-out infinite;
-}
-
-.fon.sway .mascot {
-  animation: sway 3s ease-in-out infinite;
-  transform-origin: 50% 100%;
-}
-
-@keyframes sway {
-  50% {
-    transform: rotate(-5deg);
-  }
-}
-
-/* budget */
-.sc-ringbox {
-  position: absolute;
-  right: 8px;
-  top: 10px;
-  width: 150px;
-  height: 150px;
-}
-
-.sc-ringfill {
-  animation: ring-fill 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes ring-fill {
-  from {
-    stroke-dashoffset: var(--c);
-  }
-}
-
-.sc-ringpct {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font: 700 1.6rem/1 var(--font-mono);
-}
-
-.sc-chip {
-  position: absolute;
-  right: 4px;
-  bottom: 30px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--inc) 16%, var(--card));
-  color: var(--inc);
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.coin.drop {
-  animation: drop 2.6s ease-in infinite;
-}
-
-@keyframes drop {
-  0% {
-    opacity: 0;
-    transform: translate(0, -20px);
-  }
-  15% {
-    opacity: 1;
-  }
-  55% {
-    opacity: 1;
-    transform: translate(28px, 70px) rotate(200deg) scale(0.9);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: translate(28px, 80px) scale(0.4);
-  }
-}
-
-.fon.hop .mascot {
-  animation: hop 2.6s ease-in-out infinite;
-}
-
-@keyframes hop {
-  0%,
-  40%,
-  100% {
-    transform: translateY(0);
-  }
-  55% {
-    transform: translateY(-10px);
-  }
-  70% {
-    transform: translateY(0) scaleY(0.96);
-  }
-}
-
-/* devices */
-.sc-laptop {
-  position: absolute;
-  left: 6px;
-  top: 64px;
-  width: 190px;
-}
-
-.sc-screen {
-  height: 116px;
-  padding: 10px;
-  border-radius: 10px 10px 0 0;
-  background: var(--card);
-  border: 3px solid var(--ink);
-  border-bottom: 0;
-}
-
-.sc-base {
-  height: 12px;
-  margin: 0 -14px;
-  border-radius: 0 0 10px 10px;
-  background: var(--ink);
-}
-
-.sc-mini-hero {
-  display: block;
-  font: 700 0.85rem/1.2 var(--font-mono);
-  color: var(--ink);
-  margin-bottom: 6px;
-}
-
-.sc-mini-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 56px;
-}
-
-.sc-mini-bars i {
-  flex: 1;
-  border-radius: 2px 2px 0 0;
-  background: #10b981;
-}
-
-.sc-phone-sm {
-  top: 90px;
-  right: 6px;
-  width: 74px;
-  height: 128px;
-  padding: 12px 6px;
-  border-radius: 16px;
-}
-
-.sc-phone-sm .sc-mini-hero {
-  font-size: 0.6rem;
-}
-
-.sc-phone-sm .sc-mini-bars {
-  height: 40px;
-  gap: 2px;
-}
-
-.sc-sync {
-  position: absolute;
-  right: 82px;
-  top: 52px;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  font-size: 20px;
-  animation: spin 2.4s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ready */
-.confetti {
-  position: absolute;
-  left: 50%;
-  top: 55%;
-  width: 10px;
-  height: 14px;
-  border-radius: 2px;
-  opacity: 0;
-  animation: burst 1.8s ease-out infinite;
-}
-
-.coin.burst {
-  left: calc(50% - 17px);
-  top: 50%;
-  opacity: 0;
-  animation: burst 1.8s ease-out infinite;
-}
-
-@keyframes burst {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(0);
-  }
-  15% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--x), var(--y)) rotate(260deg);
-  }
-}
-
-.fon.jumping .mascot {
-  animation: jump 1.8s cubic-bezier(0.3, 0, 0.3, 1) infinite;
-}
-
-@keyframes jump {
-  0%,
-  100% {
-    transform: translateY(0) scale(1, 1);
-  }
-  10% {
-    transform: translateY(0) scale(1.05, 0.93);
-  }
-  40% {
-    transform: translateY(-26px) scale(0.97, 1.04);
-  }
-  70% {
-    transform: translateY(0) scale(1.03, 0.97);
-  }
-}
-
 /* ---------- tour buddy ---------- */
 
 .tour-buddy {
@@ -3310,4 +2761,406 @@ img.brand-tile {
   margin-top: 4px;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+/* ======================================================================
+   v2.7: tidy welcome picture cards
+   Every card: same size, same frame, น้องฝน left, one app piece right.
+   ====================================================================== */
+
+/* flex: none, or a row layout on desktop squeezes the card to a sliver. */
+.welcome-art {
+  flex: none;
+  width: auto;
+  height: auto;
+}
+
+.sn {
+  flex: none;
+}
+
+/* Same text width on every slide, so cards line up when you swipe. */
+@media (min-width: 900px) {
+  .welcome-copy {
+    width: 420px;
+  }
+}
+
+.sn {
+  --sn-w: min(320px, calc(100vw - 48px));
+  position: relative;
+  width: var(--sn-w);
+  height: calc(var(--sn-w) * 0.78);
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: end;
+  gap: 4px;
+  padding: 16px 16px 0 8px;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 14px 34px rgb(15 23 42 / 0.12);
+  border: 1px solid var(--line);
+}
+
+/* One soft colour per card, readable in light and dark. */
+.sn-blue {
+  background: linear-gradient(160deg, color-mix(in srgb, #3b82f6 22%, var(--card)), color-mix(in srgb, #3b82f6 6%, var(--card)));
+}
+.sn-violet {
+  background: linear-gradient(160deg, color-mix(in srgb, #8b5cf6 20%, var(--card)), color-mix(in srgb, #8b5cf6 5%, var(--card)));
+}
+.sn-green {
+  background: linear-gradient(160deg, color-mix(in srgb, #10b981 20%, var(--card)), color-mix(in srgb, #10b981 5%, var(--card)));
+}
+.sn-amber {
+  background: linear-gradient(160deg, color-mix(in srgb, #f59e0b 22%, var(--card)), color-mix(in srgb, #f59e0b 6%, var(--card)));
+}
+
+.sn-cover {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: #071b4d;
+}
+
+.sn-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: sn-breathe 5s ease-in-out infinite;
+}
+
+@keyframes sn-breathe {
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.sn-fon {
+  position: relative;
+  align-self: end;
+  display: flex;
+  justify-content: center;
+}
+
+.sn-fon .mascot {
+  position: relative;
+  z-index: 1;
+  width: 118%;
+  max-width: 176px;
+  height: auto;
+  margin: 0 -9% 2px;
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+.sn-shadow {
+  position: absolute;
+  bottom: 6px;
+  left: 18%;
+  right: 18%;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(15 23 42 / 0.15);
+  filter: blur(2px);
+}
+
+.sn-prop {
+  align-self: center;
+  min-width: 0;
+  padding-bottom: 16px;
+}
+
+/* The mini app card on the right. */
+.mock {
+  position: relative;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 20px rgb(15 23 42 / 0.1);
+}
+
+.mock-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.mock-head {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+
+.mock-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 5px;
+  border-radius: 8px;
+  background: var(--soft);
+  font-size: 0.68rem;
+  opacity: 0;
+  animation: sn-row 0.4s ease-out forwards;
+}
+
+.mock-row:last-of-type {
+  margin-bottom: 26px;
+}
+
+.mock-row i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.mock-row span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mock-row b {
+  font: 600 0.68rem var(--font-mono);
+}
+
+@keyframes sn-row {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mock-fab {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font: 700 18px/1 var(--font);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.sn-seg {
+  animation: sn-fade 0.6s ease-out both;
+}
+
+@keyframes sn-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.mock-legend {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  width: 100%;
+  font-size: 0.66rem;
+}
+
+.mock-legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 0;
+}
+
+.mock-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.mock-legend b {
+  margin-left: auto;
+  font-family: var(--font-mono);
+}
+
+.sn-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.sn-ring span {
+  position: absolute;
+  font: 700 1.05rem var(--font-mono);
+}
+
+.sn-ringfill {
+  animation: sn-ring 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sn-ring {
+  from {
+    stroke-dashoffset: var(--c);
+  }
+}
+
+.mock-note {
+  margin-top: 6px;
+  font-size: 0.66rem;
+  color: var(--ink-2);
+}
+
+.mock-big {
+  font: 700 1rem var(--font-mono);
+  color: var(--inc);
+}
+
+/* Laptop and phone side by side, one group, no overlap with her. */
+.sn-devices {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.sn-laptop {
+  flex: 1;
+  min-width: 0;
+}
+
+.sn-screen {
+  padding: 7px;
+  border-radius: 8px 8px 0 0;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+}
+
+.sn-base {
+  height: 8px;
+  margin: 0 -8px;
+  border-radius: 0 0 8px 8px;
+  background: var(--ink);
+}
+
+.sn-phone {
+  width: 44px;
+  flex: none;
+  padding: 7px 4px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+}
+
+.sn-screen b,
+.sn-phone b {
+  display: block;
+  font: 700 0.62rem var(--font-mono);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sn-phone b {
+  font-size: 0.48rem;
+}
+
+.sn-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 46px;
+}
+
+.sn-phone .sn-bars {
+  height: 34px;
+  gap: 2px;
+}
+
+.sn-bars i {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: #10b981;
+}
+
+/* Last card: her alone, centred, a little confetti falling. */
+.sn-solo {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+}
+
+.sn-fon-solo {
+  align-self: flex-end;
+  height: 92%;
+}
+
+.sn-fon-solo .mascot {
+  width: auto;
+  height: 100%;
+  max-width: none;
+  animation: sn-jump 1.8s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+
+.sn-confetti {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: sn-fall 3s linear infinite;
+}
+
+@keyframes sn-fall {
+  to {
+    transform: translateY(calc(var(--sn-w) * 0.85)) rotate(300deg);
+  }
+}
+
+@keyframes sn-jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  12% {
+    transform: translateY(0) scale(1.04, 0.95);
+  }
+  42% {
+    transform: translateY(-18px) scale(0.98, 1.03);
+  }
+  72% {
+    transform: translateY(0) scale(1.02, 0.98);
+  }
+}
+
+/* Moves the tour buddy uses (were in the old scene block). */
+@keyframes sway {
+  50% {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  10% {
+    transform: translateY(0) scale(1.05, 0.93);
+  }
+  40% {
+    transform: translateY(-20px) scale(0.97, 1.04);
+  }
+  70% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
 }
